@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Print test - Client Protection Analysis</title>
+<style>
+:root{--bg:#f5f1ea;--fg:#1a2233;--card:#fffefb;--mut:#6a7385;--line:#ddd5c4;--acc:#14284b;--gold:#a67c2e;--in:#fcf7e6;--inf:#173a7a;--ok:#2b7a4b;--okb:#e2f1e7;--gap:#b4472b;--gapb:#fbe7e0;--nav:#14284b;--navf:#fff;--hl:#f6ebc9;--hlb:#e8d79f;--serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1320;--fg:#e8ebf2;--card:#161d2d;--mut:#9aa4b8;--line:#2a3550;--acc:#a9c1ee;--gold:#d6b062;--in:#202a40;--inf:#b4cbff;--ok:#7fd1a0;--okb:#1d3a2b;--gap:#ff9f86;--gapb:#4a2a22;--nav:#1b2b50;--hl:#3a3322;--hlb:#6b5a2e}}
+:root[data-theme="dark"]{--bg:#0e1320;--fg:#e8ebf2;--card:#161d2d;--mut:#9aa4b8;--line:#2a3550;--acc:#a9c1ee;--gold:#d6b062;--in:#202a40;--inf:#b4cbff;--ok:#7fd1a0;--okb:#1d3a2b;--gap:#ff9f86;--gapb:#4a2a22;--nav:#1b2b50;--hl:#3a3322;--hlb:#6b5a2e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+.mast{background:var(--nav);color:var(--navf);border-radius:16px;padding:22px 22px 16px;border-bottom:4px solid var(--gold);margin:0 0 14px}
+.eyebrow{font:600 11px var(--serif);letter-spacing:.28em;text-transform:uppercase;color:#d9bb7a}
+.pf{font:italic 15px var(--serif);margin-top:14px;color:#c9d3e6}
+.pn{font:600 28px var(--serif);background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.35);border-radius:0;color:#fff;padding:2px 0 6px;width:100%}
+.pn::placeholder{color:rgba(255,255,255,.45)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12px;color:#b9c5dc}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.chk input{width:auto}
+.f.ck input{width:22px;height:22px;padding:0;margin:4px 0}
+.f.em>b.o{white-space:normal}
+.tip{font-size:12px;color:var(--mut);margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:0 0 14px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:10px;padding:9px 10px}
+.tile small{display:block;color:var(--mut);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.tile{text-align:center;padding:11px 10px}
+.tile b{display:block;font:600 18px var(--serif);margin:3px 0 1px}
+.tile b.gap{color:var(--gap)}
+.tile b.ok{color:var(--ok)}
+.tile .yr{display:block;font-size:13px;color:var(--fg)}
+details.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:13px 16px;font:600 17px var(--serif);color:var(--acc);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+summary::-webkit-details-marker{display:none}
+.no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--nav);color:#fff;font:600 13px var(--serif);flex:none}
+.in{padding:14px 16px}
+h3{font:600 14px var(--serif);color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+h3:first-child{margin-top:0}
+.kp>h3:first-child,.kb>h3:first-child{margin-top:16px}
+.ph+h3{margin-top:0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:8px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+input,select{font:16px -apple-system,Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--inf);width:100%;min-width:0}
+.t{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:540px}
+table.pol{min-width:660px}
+body.nocv .pol th:nth-child(6),body.nocv .pol td:nth-child(6),body.nocv .cvm{display:none}
+.cvsw{margin:0 0 6px}
+th{background:var(--nav);color:#fff;font:600 11px -apple-system,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:7px 6px}
+td{border-bottom:1px solid var(--line);padding:5px 4px;font-size:14px;vertical-align:middle}
+td input,td select{padding:6px;text-align:center;text-align-last:center}
+th:not(:first-child),td:not(:first-child){text-align:center}
+tr.sub td{background:var(--bg);font:600 12px var(--serif);color:var(--gold);letter-spacing:.05em;text-transform:uppercase}
+tr.tot td{font-weight:700;background:var(--hl);color:var(--acc)}
+tr.tot td:first-child{border-left:4px solid var(--gold)}
+.r.t{background:var(--hl);border-left:4px solid var(--gold);border-bottom:0;border-radius:6px;padding:8px 12px;margin:6px 0}
+.f.t{background:var(--hl);border-left:4px solid var(--gold);border-radius:8px;padding:6px 10px}
+.f>b.o{display:block;padding:8px 0;font:600 16px -apple-system,Arial,sans-serif;color:var(--fg);text-align:left}
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.r.b{font-weight:700}
+.r.sm{padding:4px 0 4px 14px;font-size:13px;color:var(--mut)}
+.ri input{width:140px}
+input[data-m]{text-align:center}
+.g input[data-m]{text-align:left}
+.r>b:not(.ok):not(.gap){min-width:140px;text-align:center}
+small{color:var(--mut)}
+.o{font-weight:600;white-space:nowrap}
+.o.ok{background:var(--okb);color:var(--ok);padding:1px 8px;border-radius:6px}
+.o.gap{background:var(--gapb);color:var(--gap);padding:1px 8px;border-radius:6px}
+.n{color:var(--mut);font-size:12px;margin:8px 0 0}
+.ch{display:flex;gap:6px}
+.hid{display:none}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line);margin:10px 0 6px}
+.stack i{display:block;height:100%}
+.s1{background:#2e5d9f}.s2{background:#a67c2e}.s3{background:#b4472b}.s4{background:#2b7a4b}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut)}
+.lgd span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:currentColor}
+.lgd .s1{color:#2e5d9f;background:none}.lgd .s2{color:#a67c2e;background:none}.lgd .s3{color:#b4472b;background:none}.lgd .s4{color:#2b7a4b;background:none}
+.lgd span{color:var(--mut)}
+.ec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--card);break-inside:avoid}
+.ec h4{margin:0 0 2px;font:600 15px var(--serif);color:var(--acc)}
+.ec .sb{font-size:12px;color:var(--mut);margin:0 0 6px}
+.msg{padding:9px 12px;border-radius:8px;font-size:14px;margin-top:6px;border-left:4px solid var(--line)}
+.msg.gap{background:var(--gapb);border-color:var(--gap)}
+.msg.ok{background:var(--okb);border-color:var(--ok)}
+.ll{width:100%;height:auto;display:block}
+.ll .lt{fill:var(--line)}.ll .lc{fill:var(--ok)}.ll .lg2{fill:var(--gap);opacity:.55}.ll .lm{stroke:var(--acc);stroke-width:2}
+.ll text{fill:var(--mut);font:11px -apple-system,Arial,sans-serif}.ll text.nd{fill:var(--acc);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);margin-top:2px}
+.key b{color:var(--fg)}
+.key b.gap{color:var(--gap)}
+.key b.ok{color:var(--ok)}
+.by{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.pb{font:italic 14px var(--serif);color:var(--gold);margin-bottom:6px}
+.by .g{grid-template-columns:repeat(3,1fr)}
+.f.wide{grid-column:span 2}
+@media (max-width:600px){.by .g{grid-template-columns:1fr}.f.wide{grid-column:auto}}
+.pv,.ph,.po{display:none}
+.x2,.xd{display:block;font:400 .84em/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:0;color:var(--mut)}
+th .x2{font-size:10px;color:#c9d3e6}
+.mast .x2,.mast .xd{color:#b9c5dc;font-size:11px}
+summary .tt{display:block}
+summary .tt .x2{font-size:12px;margin-top:1px}
+h3 .x2{font-size:11px;font-weight:500;letter-spacing:.03em;margin-top:1px}
+.f .x2{font-size:11px}
+.o .xd{white-space:normal;font-size:.8em;font-weight:500;color:inherit}
+.tile small .xd{font-size:10px;letter-spacing:.02em;margin-top:1px}
+.tile b .xd{font:500 12px -apple-system,Arial,sans-serif;margin-top:2px;color:inherit}
+.tile .yr .xd{font-size:12px}
+.ec h4 .xd{font-size:12px;margin-top:1px}
+.ec .sb .xd{font-size:11px}
+.msg .xd{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(128,128,128,.45);font-size:13px;color:var(--fg)}
+.key.xk{margin-top:0}
+.n .xd{margin-top:2px}
+.lg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px}
+.bar2>.chk{order:9;flex:0 0 100%}
+.lg select{width:auto;padding:8px 10px;font:600 14px -apple-system,Arial,sans-serif;border-radius:10px;background:var(--card);color:var(--fg)}
+.x2[lang="zh-Hans"],.xd[lang="zh-Hans"],.key[lang="zh-Hans"]{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",sans-serif!important}
+.disc{font-size:11px;color:var(--mut);margin:10px 0 0}
+button{font:600 14px -apple-system,Arial,sans-serif;padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button.p{background:var(--nav);color:#fff;border-color:var(--nav)}
+textarea{width:100%;height:110px;margin-top:8px;font:13px monospace;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ :root:root:root{--bg:#fff;--card:#fff;--fg:#1a2233;--mut:#555d6e;--line:#cfc8b8;--acc:#14284b;--gold:#8c6a22;--in:#fff;--inf:#1a2233;--ok:#2b7a4b;--okb:#e2f1e7;--gap:#b4472b;--gapb:#fbe7e0;--nav:#14284b;--hl:#f6ebc9;--hlb:#e8d79f}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff;font-size:11px}
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ :root{padding:0}
+ body{line-height:1.35}
+ main{padding:0;max-width:none}
+ .noprint,.nil{display:none!important}
+ body.hn .nric{display:none}
+ /* Page flow. Safari ignores break-after/before:avoid, and before 18.2 it ignores @page too, so nothing here forces a page
+    break or relies on a page size. Each group that must stay together sits in one plain block with break-inside:avoid:
+    .kp = a printed card (the first one in a section repeats the section title, .ph), .kb = a group with no border. */
+ details.card{border:0;border-radius:0;margin:0;overflow:visible}
+ details.card>summary{display:none}
+ .in{padding:0}
+ .kp,.kb,.ec,.by,.mast,.tiles{break-inside:avoid}
+ .kp{border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin:0 0 8px}
+ .ec,.by{padding:9px 14px;margin:0 0 8px}
+ .ec .ll{max-height:19mm}
+ .by{margin:0}
+ .ph{display:flex;align-items:center;gap:10px;margin:-9px -14px 7px;padding:6px 14px;border-bottom:1px solid var(--line);font:600 16px var(--serif);color:var(--acc)}
+ .ph .x2{font-size:12px;margin-top:1px}
+ .kp>h3:first-child,.kb>h3:first-child,.ph+h3{margin-top:0}
+ .kb>h3:first-child{margin-top:2px}
+ .mast{padding:14px 20px 11px;margin:0 0 8px}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 8px}
+ .tile{padding:7px 8px}
+ /* Georgia only has old-style numerals; the system font has lining ones */
+ .tile b{font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+ div.t{overflow:visible;margin-top:0!important}
+ table,table.pol{min-width:0}
+ th{padding:4px;font-size:9.5px;letter-spacing:.02em}
+ td{padding:2.5px 4px;font-size:12px}
+ .r{padding:2.5px 0;font-size:12px}
+ .r.t{padding:3px 10px;margin:2px 0}
+ .r.sm{padding:2px 0 2px 14px;font-size:11.5px}
+ .n{font-size:10.5px;margin:4px 0}
+ .msg{font-size:12px;padding:6px 10px;margin-top:4px}
+ .key,.lgd,.ec .sb{font-size:11px}
+ .ec .sb{margin:0 0 2px}
+ .tile .yr{font-size:12px}
+ .g{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px}
+ .f{font-size:10.5px;gap:2px}
+ .f>.pv,.f>b.o{font-size:12.5px}
+ .f>b.o{padding:0}
+ .f.t{padding:4px 10px}
+ .by .g{grid-template-columns:1fr 1.3fr .9fr 1.5fr;margin-bottom:4px}
+ .by .f.wide{grid-column:auto}
+ .pb{margin-bottom:3px}
+ .disc{font-size:10px;margin:4px 0 0}
+ h3{margin:10px 0 5px;padding-bottom:3px;font-size:13px}
+ .ll{max-height:64mm}
+ #rcard .ll{max-height:58mm}
+ .po{display:block}
+ .none{display:none}
+ .nil+.none{display:block}
+ body.noepf .ret th:nth-child(n+4),body.noepf .ret td:nth-child(n+4){display:none}
+ .pv{display:block;white-space:normal;overflow-wrap:anywhere;font:inherit;color:var(--fg);min-height:1.2em}
+ .pv+input,.pv+select{display:none!important}
+ .ch{justify-content:center}
+ .ch .pv:empty{display:none}
+ .ch .pv,.pv.nw{white-space:nowrap}
+ /* in tables, words never split and amounts never wrap, so columns are always wide enough for them */
+ td .pv{overflow-wrap:normal}
+ td .pv.am{white-space:nowrap}
+ .ri .pv{min-width:140px;text-align:center}
+ .dep td:nth-child(2){width:27%}
+ body:not(.bi) .pol tr:not(.tot) td:first-child{white-space:nowrap}
+ .pv.pnv{font:600 28px var(--serif);color:#fff;border-bottom:1px solid rgba(255,255,255,.35);padding:2px 0 6px}
+ th .x2{font-size:8px}
+ body.bi{font-size:10px}
+ body.bi .x2,body.bi .xd{font-size:8.5px;line-height:1.15}
+ body.bi th .x2{font-size:7px}
+ body.bi .r .x2,body.bi td:first-child .x2,body.bi .n .x2{display:inline;margin-left:.3em}
+ body.bi .r .x2::before,body.bi td:first-child .x2::before{content:'/ '}
+ body.bi td{padding:2px 4px;font-size:10px}
+ body.bi .t td:first-child{width:42%}
+ body.bi .t .dep td:first-child,body.bi .t .ret td:first-child{width:auto}
+ body.bi .t .med td:first-child{width:54%}
+ body.bi .t .cvr td:first-child{width:28%}
+ body.bi .t .dbt td:first-child{width:36%}
+ body.bi .t .pol td:first-child{width:35%}
+ body.bi .pol th{font-size:9px;padding:3px}
+ body.bi th{padding:3px 4px;font-size:9px}
+ body.bi .n,body.bi .key,body.bi .lgd,body.bi .ec .sb,body.bi .f{font-size:10px}
+ body.bi .n{margin:3px 0}
+ body.bi .r{padding:2px 0;font-size:10px}
+ body.bi .r.t{padding:3px 8px;margin:3px 0}
+ body.bi h3{margin:7px 0 4px}
+ body.bi .ec{padding:8px 10px;margin:0 0 8px}
+ body.bi .kp{padding:8px 12px;margin:0 0 8px}
+ body.bi .ph{margin:-8px -12px 7px;padding:6px 12px}
+ body.bi h3 .x2,body.bi .pb .x2,body.bi .disc .x2,body.bi #pon .xd{display:inline;margin-left:.3em}
+ body.bi h3 .x2::before,body.bi .pb .x2::before,body.bi #pon .xd::before{content:'/ '}
+ body.bi .ph .x2{font-size:10px}
+ body.bi .ph .x2[lang=zh-Hans]{font-size:11px}
+ body.bi .msg{padding:6px 9px;font-size:10px;margin-top:4px}
+ body.bi .msg .xd{font-size:9.5px;margin-top:4px;padding-top:4px}
+ body.bi .tile{padding:6px}
+ body.bi .mast{padding:14px 18px 10px;margin-bottom:10px}
+ body.bi .f{gap:1px}
+ body.bi td .o .xd{display:inline;margin-left:.25em}
+ body.bi td .o .xd::before{content:'/ '}
+ body.bi .ec .ll{max-height:19mm}
+ body.bi #rcard .ll{max-height:51mm}
+ body.bi #sG .t{margin-top:4px}
+ body.bi #sG .n{margin:4px 0 0}
+ body.bi td .o,body.bi td .o .xd{white-space:nowrap}
+ body.bi .x2[lang=zh-Hans],body.bi .xd[lang=zh-Hans]{font-size:9.5px}
+ body.bi th .x2[lang=zh-Hans]{font-size:8px}
+ body.bi .msg .xd[lang=zh-Hans]{font-size:10.5px}
+ body.bi input,body.bi select,body.bi .f>.pv,body.bi .f>b.o{font-size:11px}
+ input,select{border:0!important;background:transparent!important;-webkit-appearance:none;appearance:none;padding:0!important;color:var(--fg)}
+ input::placeholder{color:transparent}
+ input[type=number]::-webkit-inner-spin-button{display:none}
+ .hid{display:none!important}
+ .f.ck input{-webkit-appearance:checkbox!important;appearance:auto!important;width:12px!important;height:12px!important;margin:2px 0!important}
+ .pn{color:#fff!important}
+ textarea{display:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="mast">
+ <div class="eyebrow">Client Protection Analysis</div>
+ <div class="pf">Prepared for</div>
+ <input class="pn" data-k="name" placeholder="Client’s full name (as per NRIC)" aria-label="Prepared for">
+ <div class="meta"><span id="dt"></span><span>Confidential · All amounts in RM</span></div>
+</header>
+<p class="tip noprint"><b>TEST PAGE: made-up data only.</b> It keeps its own data, separate from your real tool.</p>
+<div class="bar2 noprint">
+ <button class="p" id="pdf">Save as PDF</button>
+ <button id="cp">Copy summary</button>
+ <button id="sv">Save to Google Sheet</button>
+ <button id="ld">Open client</button>
+ <button id="clr">Clear client</button>
+ <label class="lg" title="Language"><span aria-hidden="true">🌐</span><select id="lang" aria-label="Language"><option value="en">English only</option><option value="ms">1 · English + Malay</option><option value="zh">2 · English + 中文</option></select></label>
+ <label class="chk"><input type="checkbox" id="hn" checked> Hide NRIC on PDF</label>
+</div>
+<p class="tip noprint">Tip: tap Save as PDF, then choose “Save as PDF” in the print dialog (iPhone / iPad: Share ▸ Print, then pinch out on the preview). Yellow fields are inputs; everything else is calculated and saved on this device.</p>
+<p class="tip noprint" id="svm" role="status"></p>
+<details class="card noprint" id="gs"><summary>Google Sheets connection</summary><div class="in">
+ <div class="g">
+  <label class="f"><span>Web app URL (from Apps Script, ends with /exec)</span><input id="gu" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <label class="f"><span>Secret key (same as in Apps Script)</span><input id="gk" type="password" autocomplete="off"></label>
+  <label class="f"><span>Sheet link (optional, for the Open button)</span><input id="gl" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+ </div>
+ <label class="chk"><input type="checkbox" id="gn" checked> Include NRIC when saving to the sheet</label>
+ <p class="n">Each save adds a new tab named after the client, with the full analysis shown on this page. These settings are kept only on this device.</p>
+ <div class="bar2"><button id="gt">Test connection</button><button id="go">Open my sheet</button></div>
+</div></details>
+<details class="card noprint" id="lc"><summary>Open a saved client</summary><div class="in">
+ <label class="f"><span>Search by name</span><input id="lq" type="search" autocomplete="off" placeholder="Type part of the client’s name"></label>
+ <div id="ll"></div>
+ <p class="n">Lists the clients saved from this app to your sheet, newest first. Opening one replaces the form on this device. Your sheet is not changed until you save again, and saving always adds a new tab. Clients saved before this feature was added cannot be opened; save them again once.</p>
+ <div class="bar2"><button id="lr">Refresh list</button></div>
+</div></details>
+<div class="tiles" id="tiles"></div>
+<div id="app"></div>
+<section class="by">
+ <div class="pb">Prepared by</div>
+ <div class="g" id="byg"></div>
+ <p class="n" id="pon"></p>
+ <p class="disc">This analysis is based on the information provided and the assumptions shown. It illustrates your protection position to support planning and is not a guarantee or an offer of any product.</p>
+ <p class="disc">Income tax and EPF figures are estimates only, based on the rates and assumptions stated; they are not a tax filing or an EPF statement.</p>
+</section>
+<textarea id="ta"></textarea>
+</main>
+<script>
+const KEY='print-test-cpa-v1',A0={child:25,spouse:10,par:10,emer:6,lifex:10,ciy:5,pay:5,rb:200,pre:90,post:90,ann:1000000,life:2000000,plan:85,rl_ind:9000,rl_life:3000,rl_med:4000,rl_epf:4000,epf_r:6.15};
+const D0={ret_age:60,g_infl:3,g_ret:4,by:'',byt:''};
+// Resident individual income tax, YA2026: [chargeable income above, rate on the slice, tax on income up to that point]
+const TB=[[0,0,0],[5000,.01,0],[20000,.03,150],[35000,.06,600],[50000,.11,1500],[70000,.19,3700],[100000,.25,9400],[400000,.26,84400],[600000,.28,136400],[2000000,.30,528400]];
+let S={},O={};
+try{if(!localStorage.getItem(KEY))localStorage.setItem(KEY,JSON.stringify({"name": "Sample Client Chong Example", "nric": "900101-10-1234", "occ": "Sample engineer", "mar": "Married", "dep": "Y", "inc": "5200", "bonus": "", "ret_age": "60", "tx_ins": "2400", "r0": "Child", "nm0": "Aurelianna", "d0": "2019-05-04", "al0": "800", "sm0": "500", "st0": "12000", "sm2": "300", "st2": "18000", "pm0": "350", "plf0": "150000", "pci0": "80000", "pac0": "100000", "psv0": "4200", "o0": "320000", "mo0": "1550", "yr0": "27", "mrta": "N", "o1": "42000", "mo1": "780", "yr1": "5", "mo5": "900", "mo6": "2600", "fin": "20000", "edu": "80000", "m_name": "Sample Insurer", "m_plan": "Sample Medical Plus", "m_ded": "RM500 deductible", "m_oplim": "250000", "m_renew": "Age 100 / level premium", "m_prem": "2400", "m_rb": "200", "m_pre": "60", "m_post": "90", "m_ann": "1500000", "m_icud": "120", "m_lt": "Unlimited", "m_cc": "Y", "m_ct": "Y", "m_cd": "N", "m_dia": "Y", "m_day": "Y", "m_org": "Y", "m_ovs": "N", "m_par": "As charged", "m_ncb": "Y", "m_ncb_v": "RM500 yearly", "epf_bal": "85000", "epf_on": "1", "will": "N", "trust": "N", "by": "Sample Planner", "byt": "Wealth Planner", "byc": "012-345 6789", "bye": "sample.planner@example.com", "r1": "Spouse", "nm1": "Wilhelmina Example", "d1": "1991-08-20", "al1": "600", "r2": "Parent", "nm2": "Sample Parent", "d2": "1960-03-03", "al2": "300", "pm1": "180", "plf1": "50000", "pci1": "", "pac1": "200000", "psv1": "", "pm2": "95", "plf2": "", "pci2": "60000", "pac2": ""}))}catch(e){}
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+for(const k in D0)if(S[k]===undefined)S[k]=D0[k];
+for(let i=0;i<10;i++)if(S['rs'+i]===undefined)S['rs'+i]=1000*(i+1);
+// Part E existing cover used to be typed in; it is now the total of the policy rows in C.1, so carry any old entry into policy 1
+[['life','plf'],['ci','pci'],['pa','pac']].forEach(([k,p])=>{const v=S['ex_'+k];if(v===undefined)return;let t=0;for(let i=0;i<7;i++)t+=parseFloat(S[p+i])||0;if((parseFloat(v)||0)>0&&!t)S[p+'0']=v;delete S['ex_'+k]});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const n=k=>parseFloat(S[k])||0;
+const A=k=>{const v=parseFloat(S['a_'+k]);return isNaN(v)?A0[k]:v};
+const age=d=>d?Math.floor((Date.now()-new Date(d))/(365.25*864e5)):null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dobN(s){const c=(s||'').replace(/[\s-]/g,'');if(!/^\d{12}$/.test(c))return null;const yy=+c.slice(0,2),m=+c.slice(2,4),d=+c.slice(4,6),y=(yy>new Date().getFullYear()%100?1900:2000)+yy,dt=new Date(y,m-1,d);return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d?dt:null}
+const fm=(v,f)=>{if(v===''||v==null||(typeof v==='number'&&!isFinite(v)))return '';
+ if(f==='m')return v===0?'-':(v<0?'-':'')+'RM'+Math.round(Math.abs(v)).toLocaleString('en-MY');
+ if(f==='sf')return v<0?'Shortfall':v>0?'Surplus':'Fully covered';
+ if(f==='sa')return fm(Math.abs(v),'m');
+ if(f==='p')return Math.round(v*100)+'%';if(f==='x2')return v.toFixed(2)+'x';if(f==='y')return v.toFixed(1)+' yrs';return String(v)};
+const MON=/^(inc|bonus|al\d|sm\d|st\d|(?:pm|plf|pci|pac|psv)\d|o\d|mo\d|oc|fin|edu|m_rb|m_ann|m_oplim|m_prem|m_lt_v|m_par_v|epf_bal|tx_(?:ins|med|epf|oth)|rs\d|a_(rb|ann|life|rl_(?:ind|life|med|epf)))$/;
+const cleanM=v=>String(v).replace(/[^\d.\-]/g,'');
+const fmtM=v=>{const x=parseFloat(v);return v===''||v==null||isNaN(x)?'':(x<0?'-':'')+'RM'+Math.abs(x).toLocaleString('en-MY',{maximumFractionDigits:2})};
+const rawM=k=>S[k]??(k.startsWith('a_')?A0[k.slice(2)]:'');
+const inp=(k,t='text',x='')=>MON.test(k)?`<input data-k="${k}" data-m="1" type="text" inputmode="decimal" autocomplete="off" ${/placeholder=/.test(x)?'':'placeholder="RM"'} ${x}>`:`<input data-k="${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} ${x}>`;
+const sel=(k,o)=>`<select data-k="${k}">${o.map(v=>`<option value="${v}">${v}</option>`).join('')}</select>`;
+const yn=k=>sel(k,['','Y','N']);
+const out=(id,f='m')=>`<b class="o" data-o="${id}" data-f="${f}"></b>`;
+const fld=(l,c,x='')=>`<label class="f ${x}"><span>${l}</span>${c}</label>`;
+const fv=(l,c,x='')=>`<div class="f ${x}"><span>${l}</span>${c}</div>`;
+const rw=(l,id,f='m',b='')=>`<div class="r ${b}"><span>${l}</span>${out(id,f)}</div>`;
+const ri=(l,k)=>`<div class="r"><span>${l}</span><span class="ri">${inp(k,'number','placeholder="RM"')}</span></div>`;
+const ch=(k,o)=>`<span class="ch">${sel(k,['',o,'Key in amount'])}<input class="hid" data-k="${k}_v" data-show="${k}" type="text" data-m="1" inputmode="decimal" autocomplete="off" placeholder="RM"></span>`;
+// h = one block or a list of blocks. In print each block becomes its own unbroken card and the first one carries the section title; on screen the wrappers have no effect
+const sec=(no,t,h,o=1)=>{const hd=`<span class="no">${no}</span><span class="tt">${t}</span>`;return `<details class="card" id="s${no}" ${o?'open':''}><summary>${hd}</summary><div class="in">${[].concat(h).map((x,i)=>/^<div class="kb"/.test(x)?x:`<div class="kp">${i?'':`<div class="ph" aria-hidden="true">${hd}</div>`}${x}</div>`).join('')}</div></details>`};
+
+// ---------- language: English + Malay / English + Chinese ----------
+let LANG='en';try{LANG=localStorage.getItem('print-test-cpa-lang')||'en'}catch(e){}
+if(LANG!=='ms'&&LANG!=='zh')LANG='en';
+const TR={};
+[
+// header, footer
+['Client Protection Analysis','Analisis Perlindungan Pelanggan','客户保障分析'],
+['Prepared for','Disediakan untuk','专为以下客户准备'],
+['Client’s full name (as per NRIC)','Nama penuh pelanggan (seperti dalam MyKad)','客户全名（与身份证一致）'],
+['Confidential · All amounts in RM','Sulit · Semua jumlah dalam RM','机密 · 所有金额以马币 (RM) 计'],
+['Prepared by','Disediakan oleh','制作人'],
+['Name','Nama','姓名'],['Designation','Jawatan','职称'],['Phone','Telefon','电话'],['Email','E-mel','电子邮件'],
+['This analysis is based on the information provided and the assumptions shown. It illustrates your protection position to support planning and is not a guarantee or an offer of any product.','Analisis ini berdasarkan maklumat yang diberikan dan andaian yang ditunjukkan. Ia menggambarkan kedudukan perlindungan anda bagi menyokong perancangan dan bukan jaminan atau tawaran sebarang produk.','本分析根据所提供的资料及所列假设编制，旨在说明您目前的保障状况以协助规划，并非任何保证或产品要约。'],
+// A
+['Client profile','Profil pelanggan','客户资料'],
+['NRIC no.','No. kad pengenalan (NRIC)','身份证号码'],
+['Occupation','Pekerjaan','职业'],
+['Marital status','Status perkahwinan','婚姻状况'],
+['Has financial dependants?','Ada tanggungan kewangan?','是否有经济受抚养人？'],
+['Monthly gross income (RM)','Pendapatan kasar bulanan (RM)','每月总收入 (RM)'],
+['Annual bonus / other income (RM)','Bonus tahunan / pendapatan lain (RM)','年度花红／其他收入 (RM)'],
+['Planned retirement age','Umur persaraan yang dirancang','计划退休年龄'],
+['Date of birth','Tarikh lahir','出生日期'],
+['Age (years)','Umur (tahun)','年龄（岁）'],
+['Annual income','Pendapatan tahunan','年收入'],
+// B
+['Dependants','Tanggungan','受抚养人'],
+['Relationship','Hubungan','关系'],
+['Age','Umur','年龄'],
+['Years of support','Tahun sokongan','供养年数'],
+['Monthly allowance (RM)','Elaun bulanan (RM)','每月生活费 (RM)'],
+['Benefits','Faedah','保障项目'],
+['No debts or commitments listed.','Tiada hutang atau komitmen disenaraikan.','未列出债务或承担。'],
+['No plan details listed.','Tiada butiran pelan disenaraikan.','未列出计划详情。'],
+['No dependants listed.','Tiada tanggungan disenaraikan.','未列出受抚养人。'],
+['Support needs are calculated directly in Part D (Life needs analysis).','Keperluan sokongan dikira terus dalam Bahagian D (Analisis keperluan hayat).','供养需求直接在 D 部分（人寿需求分析）中计算。'],
+// C
+['Financial position','Kedudukan kewangan','财务状况'],
+['C.1 Savings, investments & insurance premiums','C.1 Simpanan, pelaburan & premium insurans','C.1 储蓄、投资及保险保费'],
+['Item','Perkara','项目'],
+['Monthly (RM)','Bulanan (RM)','每月 (RM)'],
+['Total to date (RM)','Jumlah setakat ini (RM)','累计总额 (RM)'],
+['Savings & investments','Simpanan & pelaburan','储蓄及投资'],
+['Savings account','Akaun simpanan','储蓄账户'],
+['Fixed deposit','Simpanan tetap','定期存款'],
+['ASB / ASM','ASB / ASM','ASB / ASM'],
+['Unit trusts / investments','Unit amanah / pelaburan','单位信托／投资'],
+['Shares / stocks','Saham','股票'],
+['Gold / other liquid assets','Emas / aset cair lain','黄金／其他流动资产'],
+['Total savings & investments','Jumlah simpanan & pelaburan','储蓄及投资总额'],
+['Insurance premiums','Premium insurans','保险保费'],
+['Monthly premium (RM)','Premium bulanan (RM)','每月保费 (RM)'],
+['Life / TPD cover (RM)','Perlindungan hayat / TPD (RM)','人寿／完全永久伤残保障 (RM)'],
+['Critical illness cover (RM)','Perlindungan penyakit kritikal (RM)','危疾保障 (RM)'],
+['Accidental cover (RM)','Perlindungan kemalangan (RM)','意外保障 (RM)'],
+['Cash value (RM)','Nilai tunai (RM)','现金价值 (RM)'],
+['Yearly premium (monthly × 12)','Premium tahunan (bulanan × 12)','年度保费（每月 × 12）'],
+['Total insurance premiums','Jumlah premium insurans','保险保费总额'],
+['C.2 Debts & commitments','C.2 Hutang & komitmen','C.2 债务及承担'],
+['Outstanding (RM)','Baki tertunggak (RM)','未偿还金额 (RM)'],
+['Remaining years','Baki tahun','剩余年数'],
+['Home loan covered by MRTA/MRTT or MLTA/MLTT?','Pinjaman rumah dilindungi MRTA/MRTT atau MLTA/MLTT?','房屋贷款是否已有 MRTA/MRTT 或 MLTA/MLTT 保障？'],
+['Home loan (mortgage)','Pinjaman rumah (gadai janji)','房屋贷款（按揭）'],
+['Car loan','Pinjaman kereta','汽车贷款'],
+['Personal / education loan (e.g. PTPTN)','Pinjaman peribadi / pendidikan (cth. PTPTN)','个人／教育贷款（如 PTPTN）'],
+['Credit card, paylater (e.g. SPayLater) & other consumer debt','Kad kredit, paylater (cth. SPayLater) & hutang pengguna lain','信用卡、先买后付（如 SPayLater）及其他消费债务'],
+['Business loan / guarantor liability','Pinjaman perniagaan / liabiliti penjamin','商业贷款／担保责任'],
+['Other commitments (zakat, telco / phone instalment, electricity bills, etc.)','Komitmen lain (zakat, ansuran telco / telefon, bil elektrik, dll.)','其他承担（天课、电信／手机分期付款、电费等）'],
+['Expenses: food, groceries','Perbelanjaan: makanan, barangan runcit','开销：餐饮、杂货'],
+['Total debts (outstanding)','Jumlah hutang (tertunggak)','债务总额（未偿还）'],
+['Total monthly commitments & expenses','Jumlah komitmen & perbelanjaan bulanan','每月承担及开销总额'],
+['Less: home loan covered by MRTA/MRTT / MLTA/MLTT (auto)','Tolak: pinjaman rumah dilindungi MRTA/MRTT / MLTA/MLTT (auto)','减：已有 MRTA/MRTT／MLTA/MLTT 保障的房屋贷款（自动）'],
+['Less: other debt covered (credit-linked cover, etc.)','Tolak: hutang lain yang dilindungi (perlindungan berkaitan kredit, dll.)','减：其他已有保障的债务（信贷挂钩保障等）'],
+['Net debts to be protected','Hutang bersih untuk dilindungi','需保障的净债务'],
+['Monthly cash-flow analysis','Analisis aliran tunai bulanan','每月现金流分析'],
+['Monthly gross income','Pendapatan kasar bulanan','每月总收入'],
+['Less: monthly savings & investments (C.1)','Tolak: simpanan & pelaburan bulanan (C.1)','减：每月储蓄及投资 (C.1)'],
+['Less: monthly insurance premiums (C.1)','Tolak: premium insurans bulanan (C.1)','减：每月保险保费 (C.1)'],
+['Less: monthly debts, commitments & expenses (C.2)','Tolak: hutang, komitmen & perbelanjaan bulanan (C.2)','减：每月债务、承担及开销 (C.2)'],
+['Balance after savings, premiums & debts','Baki selepas simpanan, premium & hutang','扣除储蓄、保费及债务后的结余'],
+// D
+['Life (death / TPD) needs analysis','Analisis keperluan hayat (kematian / TPD)','人寿（身故／完全永久伤残）需求分析'],
+['Net debts (from C.2)','Hutang bersih (daripada C.2)','净债务（来自 C.2）'],
+['Final expenses / estate admin','Perbelanjaan akhir / pentadbiran harta pusaka','身后费用／遗产处理费用'],
+['Children’s education fund','Dana pendidikan anak-anak','子女教育基金'],
+['Emergency fund','Dana kecemasan','应急基金'],
+['Income replacement for dependants','Penggantian pendapatan untuk tanggungan','受抚养人收入替代'],
+['Less: savings & investments to offset (from C.1)','Tolak: simpanan & pelaburan sebagai imbangan (daripada C.1)','减：可抵销的储蓄及投资（来自 C.1）'],
+['Needs-based life requirement','Keperluan hayat berasaskan keperluan','按需求计算的人寿保额'],
+['Rule-of-thumb requirement (income × multiple)','Keperluan kaedah praktikal (pendapatan × gandaan)','经验法则保额（收入 × 倍数）'],
+['Life target used (higher of the two)','Sasaran hayat digunakan (yang lebih tinggi antara dua)','采用的人寿目标（两者取较高者）'],
+['No dependants listed in Part B','Tiada tanggungan disenaraikan dalam Bahagian B','B 部分未列出受抚养人'],
+// E
+['Existing coverage vs need','Perlindungan sedia ada berbanding keperluan','现有保障与需求对比'],
+['Cover','Perlindungan','保障'],
+['Existing sum assured (RM)','Jumlah diinsuranskan sedia ada (RM)','现有保额 (RM)'],
+['Needed (RM)','Diperlukan (RM)','所需保额 (RM)'],
+['Shortfall / surplus (RM)','Kekurangan / lebihan (RM)','缺口／盈余 (RM)'],
+['Status','Status','状态'],
+['Years of income covered','Tahun pendapatan dilindungi','保障的收入年数'],
+['Life / Total Permanent Disability','Hayat / Hilang Upaya Menyeluruh dan Kekal (TPD)','人寿／完全永久伤残 (TPD)'],
+['Critical Illness','Penyakit Kritikal','危疾'],
+['Personal Accident','Kemalangan Diri','个人意外'],
+['If you were no longer around','Jika anda tiada lagi','如果您不在了'],
+['If you lose the ability to work through a critical illness','Jika anda hilang keupayaan bekerja akibat penyakit kritikal','如果您因重大疾病失去工作能力'],
+['If an accident leaves you unable to work','Jika kemalangan menyebabkan anda tidak dapat bekerja','如果意外导致您无法工作'],
+['Total annual premium, all policies (from C.1)','Jumlah premium tahunan, semua polisi (daripada C.1)','全部保单年度保费总额（来自 C.1）'],
+['Premium as % of annual income','Premium sebagai % pendapatan tahunan','保费占年收入百分比'],
+['Protection lifeline','Garis hayat perlindungan','保障生命线'],
+['Existing sum assured is the total of the Life, Critical illness and Accidental cover entered for each policy in C.1 (Insurance premiums).','Jumlah diinsuranskan sedia ada ialah jumlah perlindungan Hayat, Penyakit Kritikal dan Kemalangan yang dimasukkan bagi setiap polisi dalam C.1 (Premium insurans).','现有保额为 C.1（保险保费）中各保单所填人寿、危疾及意外保障金额之总和。'],
+['Cash value of policies (from C.1), for reference','Nilai tunai polisi (daripada C.1), untuk rujukan','保单现金价值（来自 C.1），仅供参考'],
+// F
+['Medical coverage','Perlindungan perubatan','医疗保障'],
+['Insurer','Syarikat insurans','保险公司'],
+['Plan name','Nama pelan','计划名称'],
+['Deductible / co-insurance','Deductible / ko-insurans','自付额／共同保险'],
+['Outpatient cancer / kidney annual limit (RM)','Had tahunan pesakit luar kanser / buah pinggang (RM)','癌症／肾病门诊年度限额 (RM)'],
+['Renewable up to age / premium type','Boleh diperbaharui sehingga umur / jenis premium','可续保至年龄／保费类型'],
+['Annual medical premium (RM)','Premium perubatan tahunan (RM)','年度医疗保费 (RM)'],
+['Benefit','Faedah','保障项目'],
+['Client’s plan','Pelan pelanggan','客户的计划'],
+['Suggested minimum','Minimum dicadangkan','建议最低保障'],
+['Daily room & board (RM/day)','Bilik & makan harian (RM/hari)','每日病房及膳食 (RM/天)'],
+['Pre-hospitalisation (days)','Pra-hospital (hari)','住院前（天）'],
+['Post-hospitalisation (days)','Pasca-hospital (hari)','出院后（天）'],
+['Annual limit (RM)','Had tahunan (RM)','年度限额 (RM)'],
+['ICU (no. of days)','ICU (bilangan hari)','加护病房 ICU（天数）'],
+['Lifetime limit','Had seumur hidup','终身限额'],
+['Outpatient cancer: consultation (Y/N)','Pesakit luar kanser: konsultasi (Y/T)','癌症门诊：诊症（是/否）'],
+['Outpatient cancer: examination & tests (Y/N)','Pesakit luar kanser: pemeriksaan & ujian (Y/T)','癌症门诊：检查及化验（是/否）'],
+['Outpatient cancer: take-home drugs (Y/N)','Pesakit luar kanser: ubat bawa pulang (Y/T)','癌症门诊：带回家药物（是/否）'],
+['Outpatient kidney dialysis (Y/N)','Dialisis buah pinggang pesakit luar (Y/T)','肾脏透析门诊（是/否）'],
+['Day surgery & emergency accident outpatient (Y/N)','Pembedahan harian & pesakit luar kemalangan kecemasan (Y/T)','日间手术及意外紧急门诊（是/否）'],
+['Organ transplant (Y/N)','Pemindahan organ (Y/T)','器官移植（是/否）'],
+['Overseas treatment (Y/N)','Rawatan di luar negara (Y/T)','海外治疗（是/否）'],
+['Parent accompanying child (RM/day)','Ibu bapa menemani anak (RM/hari)','父母陪同子女 (RM/天)'],
+['No claims benefit (Y/N)','Faedah tiada tuntutan (Y/T)','无索偿优惠（是/否）'],
+['Medical gaps (count)','Jurang perubatan (bilangan)','医疗保障缺口（项数）'],
+// G
+['Retirement need','Keperluan persaraan','退休需求'],
+['Inflation rate (% p.a.)','Kadar inflasi (% setahun)','通货膨胀率（每年 %）'],
+['Savings return after retirement (% p.a.)','Pulangan simpanan selepas bersara (% setahun)','退休后储蓄回报率（每年 %）'],
+['Years to retirement','Tahun sebelum bersara','距离退休年数'],
+['Years in retirement','Tahun dalam persaraan','退休年数'],
+['Monthly spending (today’s RM)','Perbelanjaan bulanan (RM hari ini)','每月开销（今日 RM）'],
+['First-year spending at retirement','Perbelanjaan tahun pertama semasa bersara','退休第一年开销'],
+['Fund needed at retirement','Dana diperlukan semasa bersara','退休时所需资金'],
+['Gap','Jurang','缺口'],
+['Funded','Dibiayai','达成率'],
+['Spending levels are editable. Fund needed = present value at retirement of annual spending, inflated to retirement and paid at the start of each year, with savings earning the return you enter. Gap shows once the EPF balance is keyed in or EPF contributions are ticked.','Tahap perbelanjaan boleh diedit. Dana diperlukan = nilai kini semasa bersara bagi perbelanjaan tahunan, dinaikkan mengikut inflasi sehingga bersara dan dibayar pada awal setiap tahun, dengan simpanan memperoleh pulangan yang anda masukkan. Jurang dipaparkan setelah baki KWSP dimasukkan atau caruman KWSP ditandakan.','开销水平可自行编辑。所需资金 = 退休时按年度开销计算的现值（已按通胀调整至退休时，并于每年年初支付），储蓄按您输入的回报率增长。输入公积金（EPF）结余或勾选公积金缴款后即显示缺口。'],
+['Fund needed = present value at retirement of annual spending, inflated to retirement and paid at the start of each year, with savings earning the return shown above.','Dana diperlukan = nilai kini semasa bersara bagi perbelanjaan tahunan, dinaikkan mengikut inflasi sehingga bersara dan dibayar pada awal setiap tahun, dengan simpanan memperoleh pulangan yang ditunjukkan di atas.','所需资金 = 退休时按年度开销计算的现值（已按通胀调整至退休时，并于每年年初支付），储蓄按上方所示的回报率增长。'],
+['Retirement lifeline','Garis hayat persaraan','退休生命线'],
+// H
+['Estate planning (will / trust)','Perancangan harta pusaka (wasiat / amanah)','遗产规划（遗嘱／信托）'],
+['Will done? (Y/N)','Wasiat dibuat? (Y/T)','已立遗嘱？（是/否）'],
+['Will: year made / drawn up by','Wasiat: tahun dibuat / disediakan oleh','遗嘱：立遗嘱年份／起草人'],
+['Trust done? (Y/N)','Amanah dibuat? (Y/T)','已设信托？（是/否）'],
+['Trust: type / year / trustee','Amanah: jenis / tahun / pemegang amanah','信托：类型／年份／受托人'],
+['Will status','Status wasiat','遗嘱状态'],
+['Trust status','Status amanah','信托状态'],
+['Estate planning summary','Ringkasan perancangan harta pusaka','遗产规划总结'],
+['Incomplete','Tidak lengkap','未完成'],
+['Will & trust in place','Wasiat & amanah telah disediakan','已有遗嘱及信托'],
+['Will only - no trust','Wasiat sahaja - tiada amanah','仅有遗嘱，没有信托'],
+['Trust only - no will','Amanah sahaja - tiada wasiat','仅有信托，没有遗嘱'],
+['No will or trust','Tiada wasiat atau amanah','没有遗嘱和信托'],
+// assumptions card
+['Assumptions & benchmarks (editable)','Andaian & penanda aras (boleh diedit)','假设与基准（可编辑）'],
+['Child dependency age (years)','Umur kebergantungan anak (tahun)','子女受抚养年龄（岁）'],
+['Years of spouse support','Tahun sokongan pasangan','供养配偶年数'],
+['Years of parent / other support','Tahun sokongan ibu bapa / lain-lain','供养父母／其他人年数'],
+['Emergency fund (months of income)','Dana kecemasan (bulan pendapatan)','应急基金（收入月数）'],
+['Life cover: multiple of annual income','Perlindungan hayat: gandaan pendapatan tahunan','人寿保障：年收入倍数'],
+['Critical illness: years of income','Penyakit kritikal: tahun pendapatan','危疾：收入年数'],
+['Accidental: years of income','Kemalangan: tahun pendapatan','意外：收入年数'],
+['Medical min room & board (RM/day)','Minimum bilik & makan perubatan (RM/hari)','医疗最低病房及膳食 (RM/天)'],
+['Medical min pre-hospitalisation (days)','Minimum pra-hospital perubatan (hari)','医疗最低住院前（天）'],
+['Medical min post-hospitalisation (days)','Minimum pasca-hospital perubatan (hari)','医疗最低出院后（天）'],
+['Medical min annual limit (RM)','Minimum had tahunan perubatan (RM)','医疗最低年度限额 (RM)'],
+['Medical min lifetime limit (RM)','Minimum had seumur hidup perubatan (RM)','医疗最低终身限额 (RM)'],
+['Retirement plan-to age (years)','Umur perancangan persaraan hingga (tahun)','退休规划至年龄（岁）'],
+['Tax bracket (YA2026, estimate)','Kadar cukai (TT2026, anggaran)','税率级别（2026 评税年，估算）'],
+['Income tax estimate (YA2026, resident)','Anggaran cukai pendapatan (TT2026, pemastautin)','个人所得税估算（2026 评税年，居民）'],
+['Life insurance / takaful premium paid by client (RM per year)','Premium insurans hayat / takaful yang dibayar oleh klien (RM setahun)','客户缴付的人寿保险／takaful 保费（RM／年）'],
+['Education & medical insurance premium paid by client (RM per year)','Premium insurans pendidikan & perubatan yang dibayar oleh klien (RM setahun)','客户缴付的教育及医疗保险保费（RM／年）'],
+['EPF contribution by client (RM per year), if any','Caruman KWSP oleh klien (RM setahun), jika ada','客户的公积金（EPF）缴款（RM／年），如有'],
+['Other tax reliefs (RM per year)','Pelepasan cukai lain (RM setahun)','其他税务减免（RM／年）'],
+['Total tax reliefs','Jumlah pelepasan cukai','税务减免总额'],
+['Chargeable income','Pendapatan bercukai','应税收入'],
+['Estimated tax payable (yearly)','Anggaran cukai kena dibayar (setahun)','估计应缴税款（每年）'],
+['Effective tax rate','Kadar cukai efektif','实际税率'],
+['Estimate for a resident individual using YA2026 rates. Reliefs: individual RM9,000 (automatic); life insurance / takaful up to RM3,000; education & medical insurance up to RM4,000; EPF up to RM4,000 only if you key in the client’s EPF contribution (no EPF relief is assumed, e.g. for business owners). The limits can be changed in Assumptions. Payable tax is after the RM400 rebate when chargeable income is RM35,000 or less. Estimate only, not a tax filing.','Anggaran bagi individu pemastautin menggunakan kadar TT2026. Pelepasan: individu RM9,000 (automatik); insurans hayat / takaful sehingga RM3,000; insurans pendidikan & perubatan sehingga RM4,000; KWSP sehingga RM4,000 hanya jika anda memasukkan caruman KWSP klien (tiada pelepasan KWSP diandaikan, contohnya bagi pemilik perniagaan). Had boleh diubah dalam Andaian. Cukai kena dibayar adalah selepas rebat RM400 apabila pendapatan bercukai RM35,000 atau kurang. Anggaran sahaja, bukan penyerahan borang cukai.','以居民个人及 2026 评税年税率估算。减免：个人 RM9,000（自动）；人寿保险／takaful 最高 RM3,000；教育及医疗保险最高 RM4,000；公积金（EPF）最高 RM4,000，仅在您输入客户实际公积金缴款时才计入（不假设有公积金减免，例如企业主）。上限可在“假设”中修改。若应税收入不超过 RM35,000，应缴税款已扣除 RM400 税务回扣。仅为估算，并非报税。'],
+['EPF balance now (RM)','Baki KWSP sekarang (RM)','公积金（EPF）现有结余 (RM)'],
+['EPF dividend rate (% p.a.) – 2025: 6.15%','Kadar dividen KWSP (% setahun) – 2025: 6.15%','公积金（EPF）股息率（每年 %）——2025 年：6.15%'],
+['Client contributes to EPF','Klien mencarum KWSP','客户缴纳公积金（EPF）'],
+['Monthly EPF contribution – 24% (employer 13% + employee 11%)','Caruman KWSP bulanan – 24% (majikan 13% + pekerja 11%)','每月公积金缴款——24%（雇主 13% + 员工 11%）'],
+['Monthly EPF contribution – 23% (employer 12% + employee 11%)','Caruman KWSP bulanan – 23% (majikan 12% + pekerja 11%)','每月公积金缴款——23%（雇主 12% + 员工 11%）'],
+['Projected EPF savings at retirement','Unjuran simpanan KWSP semasa bersara','退休时预计公积金储蓄'],
+['EPF projection: the balance now grows at the EPF dividend rate above (default 6.15%, the rate declared for 2025; past rates do not guarantee future ones). If the client contributes, the employee share (11%) and the employer share (13% for monthly wages up to RM5,000, 12% above) of monthly gross income are added each month until age 60, or the planned retirement age if earlier; if the box is not ticked, no contributions are added. Salary is held constant. Estimate only, not an EPF statement.','Unjuran KWSP: baki sekarang berkembang pada kadar dividen KWSP di atas (lalai 6.15%, kadar yang diisytiharkan bagi 2025; kadar lalu tidak menjamin kadar akan datang). Jika klien mencarum, bahagian pekerja (11%) dan bahagian majikan (13% bagi gaji bulanan sehingga RM5,000, 12% selebihnya) daripada pendapatan kasar bulanan ditambah setiap bulan sehingga umur 60, atau umur persaraan yang dirancang jika lebih awal; jika kotak tidak ditanda, tiada caruman ditambah. Gaji dianggap tetap. Anggaran sahaja, bukan penyata KWSP.','公积金（EPF）预测：现有结余按上述公积金股息率增长（默认 6.15%，即 2025 年宣布的股息率；过往股息率不保证未来表现）。若客户有缴款，则按每月总收入逐月加入员工缴款（11%）和雇主缴款（月薪不超过 RM5,000 为 13%，超过则为 12%），直至 60 岁或计划退休年龄（以较早者为准）；未勾选则不计入任何缴款。薪金视为不变。仅为估算，并非公积金报表。'],
+['Income tax and EPF figures are estimates only, based on the rates and assumptions stated; they are not a tax filing or an EPF statement.','Angka cukai pendapatan dan KWSP hanyalah anggaran, berdasarkan kadar dan andaian yang dinyatakan; ia bukan penyerahan borang cukai atau penyata KWSP.','所得税及公积金（EPF）数字仅为估算，依据所列税率及假设，并非报税或公积金报表。'],
+['Tax relief: individual (RM)','Pelepasan cukai: individu (RM)','税务减免：个人 (RM)'],
+['Tax relief cap: EPF (RM)','Had pelepasan cukai: KWSP (RM)','税务减免上限：公积金 (RM)'],
+['Tax relief cap: life insurance / takaful (RM)','Had pelepasan cukai: insurans hayat / takaful (RM)','税务减免上限：人寿保险／takaful (RM)'],
+['Tax relief cap: education & medical insurance (RM)','Had pelepasan cukai: insurans pendidikan & perubatan (RM)','税务减免上限：教育及医疗保险 (RM)'],
+['Common rules of thumb and placeholders, not regulatory figures.','Kaedah praktikal biasa dan nilai ganti, bukan angka kawal selia.','常用经验法则及占位数值，并非监管数据。'],
+// statuses and short words
+['Shortfall','Kekurangan','缺口'],['Surplus','Lebihan','盈余'],['Fully covered','Dilindungi sepenuhnya','已完全保障'],
+['OK','Memenuhi','达标'],['GAP','Jurang','缺口'],
+['Y','Ya','是'],['N','Tidak','否'],
+['Spouse','Pasangan','配偶'],['Child','Anak','子女'],['Parent','Ibu bapa','父母'],['Other','Lain-lain','其他'],
+['Single','Bujang','单身'],['Married','Berkahwin','已婚'],['Divorced','Bercerai','离异'],['Widowed','Balu / duda','丧偶'],
+['Unlimited','Tanpa had','无限额'],['Key in amount','Masukkan jumlah','输入金额'],['As charged','Seperti dicaj','按实际收费'],
+['RM500 yearly','RM500 setahun','每年 RM500'],['RM1,000 yearly','RM1,000 setahun','每年 RM1,000'],
+['Savings','Simpanan','储蓄'],['Premiums','Premium','保费'],['Commitments','Komitmen','承担'],['Balance','Baki','结余'],
+['age','umur','年龄'],['yrs','thn','年'],['months','bulan','个月']
+].forEach(([e,m,z])=>TR[e]=[m,z]);
+for(let i=1;i<=7;i++)TR[`Policy / certificate ${i}`]=[`Polisi / sijil ${i}`,`保单／证书 ${i}`];
+const X=e=>{const t=LANG==='en'?null:TR[e];return t?t[LANG==='ms'?0:1]:''};
+const xl=(m,z)=>LANG==='ms'?m:LANG==='zh'?z:'';
+const LA=()=>LANG==='ms'?'ms':'zh-Hans';
+const xs=t=>t?`<span class="xd" lang="${LA()}">${t}</span>`:'';
+const lb=e=>LANG==='en'||!X(e)?e:e+' / '+X(e);
+const HOSTS='.eyebrow,.pf,.pb,.disc,.meta>span:last-child,#app summary .tt,#app .ph .tt,#app h3,#app th,#app .f>span,.by .f>span,#app .r>span:first-child,#app td:first-child,#app p.n';
+const hostKey=el=>{if(el.matches('.r>span')){const t=[...el.childNodes].find(c=>c.nodeType===3&&c.textContent.trim());return t?t.textContent.trim():''}return el.textContent.replace(/\s+/g,' ').trim()};
+function applyLang(){
+ document.querySelectorAll('.x2').forEach(x=>x.remove());
+ document.body.dataset.lang=LANG;document.body.classList.toggle('bi',LANG!=='en');
+ document.querySelectorAll('#app option').forEach(o=>{if(!o.value)return;const t=X(o.value);o.textContent=LANG==='en'||!t?o.value:o.value+' / '+t});
+ const pn=document.querySelector('.pn'),ph='Client’s full name (as per NRIC)';pn.placeholder=LANG==='en'?ph:ph+' / '+X(ph);
+ if(LANG==='en')return;
+ document.querySelectorAll(HOSTS).forEach(el=>{
+  if(el.closest('[data-dyn]')||(el.matches('td')&&el.querySelector('input,select'))||el.querySelector(':scope>.x2'))return;
+  const t=X(hostKey(el));if(t)el.insertAdjacentHTML('beforeend',`<span class="x2" lang="${LA()}">${t}</span>`)});
+}
+function setDates(){
+ const dl=LANG==='en'?'':new Date().toLocaleDateString(LANG==='ms'?'ms-MY':'zh-CN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
+ document.getElementById('dt').innerHTML=esc(today)+(dl&&dl!==today?xs(dl):'');
+ document.getElementById('pon').innerHTML='Prepared on '+esc(today)+(dl?xs(xl('Disediakan pada','制作日期')+' '+dl):'');
+}
+
+// A
+let h=sec('A','Client profile',`<div class="g">${fld('NRIC no.',inp('nric','text','inputmode="numeric" placeholder="e.g. 880214-13-5678"'),'nric')}${fld('Occupation',inp('occ'))}${fld('Marital status',sel('mar',['','Single','Married','Divorced','Widowed']))}${fld('Has financial dependants?',yn('dep'))}${fld('Monthly gross income (RM)',inp('inc','number'))}${fld('Annual bonus / other income (RM)',inp('bonus','number'))}${fld('Planned retirement age',inp('ret_age','number'))}${fv('Date of birth',out('dob','s'))}${fv('Age (years)',out('age','s'))}${fv('Annual income',out('annual','m'),'t')}${fv('Tax bracket (YA2026, estimate)',out('tx_rate','s'),'t')}${fv('Chargeable income',out('tx_ci','m'),'t')}${fv('Estimated tax payable (yearly)',out('tx_pay','m'),'t')}</div><div class="noprint"><h3>Income tax estimate (YA2026, resident)</h3><div class="g">${fld('Life insurance / takaful premium paid by client (RM per year)',inp('tx_ins','number'))}${fld('Education & medical insurance premium paid by client (RM per year)',inp('tx_med','number'))}${fld('EPF contribution by client (RM per year), if any',inp('tx_epf','number'))}${fld('Other tax reliefs (RM per year)',inp('tx_oth','number'))}${fv('Total tax reliefs',out('tx_rel','m'))}${fv('Effective tax rate',out('tx_eff','s'))}</div><p class="n">Estimate for a resident individual using YA2026 rates. Reliefs: individual RM9,000 (automatic); life insurance / takaful up to RM3,000; education & medical insurance up to RM4,000; EPF up to RM4,000 only if you key in the client’s EPF contribution (no EPF relief is assumed, e.g. for business owners). The limits can be changed in Assumptions. Payable tax is after the RM400 rebate when chargeable income is RM35,000 or less. Estimate only, not a tax filing.</p></div>`);
+// B
+let b='';for(let i=0;i<6;i++)b+=`<tr><td>${sel('r'+i,['','Spouse','Child','Parent','Other'])}</td><td>${inp('nm'+i)}</td><td>${inp('d'+i,'date')}</td><td>${out('dag'+i,'s')}</td><td>${out('dyr'+i,'s')}</td><td>${inp('al'+i,'number')}</td></tr>`;
+h+=sec('B','Dependants',`<div class="t"><table class="dep"><tr><th>Relationship</th><th>Name</th><th>Date of birth</th><th>Age</th><th>Years of support</th><th>Monthly allowance (RM)</th></tr>${b}</table></div><p class="n po none">No dependants listed.</p><p class="n">Support needs are calculated directly in Part D (Life needs analysis).</p>`);
+// C
+const sl=['Savings account','Fixed deposit','ASB / ASM','Unit trusts / investments','Shares / stocks','Gold / other liquid assets'],pl=[1,2,3,4,5,6,7];
+let c1='<tr class="sub"><td colspan="3">Savings & investments</td></tr>';
+sl.forEach((x,i)=>c1+=`<tr><td>${x}</td><td>${inp('sm'+i,'number')}</td><td>${inp('st'+i,'number')}</td></tr>`);
+c1+=`<tr class="tot"><td>Total savings & investments</td><td>${out('sm')}</td><td>${out('st')}</td></tr>`;
+let c1b='';pl.forEach(i=>{const j=i-1;c1b+=`<tr><td>Policy / certificate ${i}</td><td>${inp('pm'+j,'number')}</td><td>${inp('plf'+j,'number')}</td><td>${inp('pci'+j,'number')}</td><td>${inp('pac'+j,'number')}</td><td>${inp('psv'+j,'number')}</td></tr>`});
+c1b+=`<tr class="tot"><td>Total insurance premiums</td><td>${out('pm')}</td><td>${out('pt_life')}</td><td>${out('pt_ci')}</td><td>${out('pt_pa')}</td><td>${out('pt_sv')}</td></tr>`;
+const dn=['Home loan (mortgage)','Car loan','Personal / education loan (e.g. PTPTN)','Credit card, paylater (e.g. SPayLater) & other consumer debt','Business loan / guarantor liability','Other commitments (zakat, telco / phone instalment, electricity bills, etc.)','Expenses: food, groceries'];
+let c2='';dn.forEach((x,i)=>c2+=i===6?`<tr><td>${x}</td><td></td><td>${inp('mo6','number')}</td><td></td><td></td></tr>`:`<tr><td>${x}</td><td>${inp('o'+i,'number')}</td><td>${inp('mo'+i,'number')}</td><td>${inp('yr'+i,'number')}</td><td>${i?'':yn('mrta')}</td></tr>`);
+h+=sec('C','Financial position',[`<h3>C.1 Savings, investments & insurance premiums</h3><div class="t"><table><tr><th>Item</th><th>Monthly (RM)</th><th>Total to date (RM)</th></tr>${c1}</table></div>`,`<h3>Insurance premiums</h3><div class="noprint cvsw"><label class="chk"><input type="checkbox" id="cvt" checked> Show cash value column</label></div><div class="t"><table class="pol"><tr><th>Item</th><th>Monthly premium (RM)</th><th>Life / TPD cover (RM)</th><th>Critical illness cover (RM)</th><th>Accidental cover (RM)</th><th>Cash value (RM)</th></tr>${c1b}</table></div>${rw('Yearly premium (monthly × 12)','annprem')}`,`<h3>C.2 Debts & commitments</h3><div class="t"><table class="dbt"><tr><th>Item</th><th>Outstanding (RM)</th><th>Monthly (RM)</th><th>Remaining years</th><th>Home loan covered by MRTA/MRTT or MLTA/MLTT?</th></tr>${c2}</table></div><p class="n po none">No debts or commitments listed.</p>`,`<h3 class="po">Net debts to be protected</h3>${rw('Total debts (outstanding)','td','m','t')}${rw('Total monthly commitments & expenses','tm','m','b t')}${rw('Less: home loan covered by MRTA/MRTT / MLTA/MLTT (auto)','cov')}${ri('Less: other debt covered (credit-linked cover, etc.)','oc')}${rw('Net debts to be protected','net','m','b t')}`,`<h3>Monthly cash-flow analysis</h3>${rw('Monthly gross income','cf_inc')}${rw('Less: monthly savings & investments (C.1)','cf_sav')}${rw('Less: monthly insurance premiums (C.1)','cf_prem')}${rw('Less: monthly debts, commitments & expenses (C.2)','cf_debt')}${rw('Balance after savings, premiums & debts','cf_bal','m','b t')}<div id="bar" data-dyn></div>`]);
+// D
+h+=sec('D','Life (death / TPD) needs analysis',`${rw('Net debts (from C.2)','net2')}${ri('Final expenses / estate admin','fin')}${ri('Children’s education fund','edu')}<div class="r"><span data-dyn>Emergency fund <small data-o="emx" data-f="s"></small><span class="xd" id="emxx"></span></span>${out('emer')}</div>
+<div class="r b t"><span>Income replacement for dependants</span>${out('irep')}</div><div id="deplist" data-dyn></div><p class="n" id="depex" data-dyn></p>
+${rw('Less: savings & investments to offset (from C.1)','sv')}${rw('Needs-based life requirement','nb','m','b t')}${rw('Rule-of-thumb requirement (income × multiple)','xr')}${rw('Life target used (higher of the two)','tg','m','b t')}`);
+// E
+const cv=[['life','Life / Total Permanent Disability'],['ci','Critical Illness'],['pa','Personal Accident']];
+let e='';cv.forEach(([k,l])=>e+=`<tr><td>${l}</td><td>${out('pt_'+k)}</td><td>${out('cn_'+k)}</td><td>${out('cd_'+k,'sa')}</td><td>${out('cd_'+k,'sf')}</td><td>${out('cy_'+k,'y')}</td></tr>`);
+h+=sec('E','Existing coverage vs need',[`<div class="t"><table class="cvr"><tr><th>Cover</th><th>Existing sum assured (RM)</th><th>Needed (RM)</th><th>Shortfall / surplus (RM)</th><th>Status</th><th>Years of income covered</th></tr>${e}</table></div><p class="n">Existing sum assured is the total of the Life, Critical illness and Accidental cover entered for each policy in C.1 (Insurance premiums).</p>${rw('Cash value of policies (from C.1), for reference','pt_sv','m','cvm')}${rw('Total annual premium, all policies (from C.1)','annprem','m','t')}${rw('Premium as % of annual income','pp','p')}`,`<div class="kb" id="el"><h3>Protection lifeline</h3><div id="ec0" data-dyn></div></div>`,`<div class="kb" id="ec1" data-dyn></div>`,`<div class="kb" id="ec2" data-dyn></div>`]);
+// F
+const mr=[['Daily room & board (RM/day)','m_rb','rb','m'],['Pre-hospitalisation (days)','m_pre','pre','s'],['Post-hospitalisation (days)','m_post','post','s'],['Annual limit (RM)','m_ann','ann','m']];
+let m='';mr.forEach(([l,k,a,f])=>m+=`<tr><td>${l}</td><td>${inp(k,'number')}</td><td>${out('mn_'+a,f)}</td><td>${out('s_'+k.slice(2),'s')}</td></tr>`);
+m+=`<tr><td>ICU (no. of days)</td><td>${inp('m_icud','number')}</td><td></td><td></td></tr><tr><td>Lifetime limit</td><td>${ch('m_lt','Unlimited')}</td><td>${out('mn_life')}</td><td>${out('s_lt','s')}</td></tr>`;
+const yl=[['cc','Outpatient cancer: consultation'],['ct','Outpatient cancer: examination & tests'],['cd','Outpatient cancer: take-home drugs'],['dia','Outpatient kidney dialysis'],['day','Day surgery & emergency accident outpatient'],['org','Organ transplant'],['ovs','Overseas treatment']];
+yl.forEach(([k,l])=>m+=`<tr><td>${l} (Y/N)</td><td>${yn('m_'+k)}</td><td></td><td>${out('s_'+k,'s')}</td></tr>`);
+m+=`<tr><td>Parent accompanying child (RM/day)</td><td>${ch('m_par','As charged')}</td><td></td><td></td></tr><tr><td>No claims benefit (Y/N)</td><td><span class="ch">${yn('m_ncb')}<select class="hid" data-k="m_ncb_v" data-show="m_ncb" data-sv="Y"><option value=""></option><option value="RM500 yearly">RM500 yearly</option><option value="RM1,000 yearly">RM1,000 yearly</option></select></span></td><td></td><td>${out('s_ncb','s')}</td></tr>`;
+h+=sec('F','Medical coverage',[`<div class="g">${fld('Insurer',inp('m_name'))}${fld('Plan name',inp('m_plan'))}${fld('Deductible / co-insurance',inp('m_ded'))}${fld('Outpatient cancer / kidney annual limit (RM)',inp('m_oplim','number'))}${fld('Renewable up to age / premium type',inp('m_renew'))}${fld('Annual medical premium (RM)',inp('m_prem','number'))}</div><p class="n po none">No plan details listed.</p>`,`<h3 class="po">Benefits</h3><div class="t" style="margin-top:8px"><table class="med"><tr><th>Benefit</th><th>Client’s plan</th><th>Suggested minimum</th><th>Status</th></tr>${m}</table></div>${rw('Medical gaps (count)','mg','s','b t')}`],0);
+// G
+let g='';for(let i=0;i<10;i++)g+=`<tr><td>${inp('rs'+i,'number')}</td><td>${out('ra'+i)}</td><td>${out('rc'+i)}</td><td>${out('rg'+i)}</td><td>${out('rs_'+i,'s')}</td><td>${out('rf'+i,'p')}</td></tr>`;
+h+=sec('G','Retirement need',[`<div class="g">${fld('Planned retirement age',inp('ret_age','number'))}${fld('EPF balance now (RM)',inp('epf_bal','number'))}${fld('EPF dividend rate (% p.a.) – 2025: 6.15%',inp('a_epf_r','number'))}<label class="f ck"><span>Client contributes to EPF</span><input type="checkbox" id="epft"></label><div class="f em"><span class="e13">Monthly EPF contribution – 24% (employer 13% + employee 11%)</span><span class="e12 hid">Monthly EPF contribution – 23% (employer 12% + employee 11%)</span>${out('epf_mcs','s')}</div>${fv('Projected EPF savings at retirement',out('epf_fv','m'),'t ep')}${fld('Inflation rate (% p.a.)',inp('g_infl','number'))}${fld('Savings return after retirement (% p.a.)',inp('g_ret','number'))}</div><p class="n noprint">EPF projection: the balance now grows at the EPF dividend rate above (default 6.15%, the rate declared for 2025; past rates do not guarantee future ones). If the client contributes, the employee share (11%) and the employer share (13% for monthly wages up to RM5,000, 12% above) of monthly gross income are added each month until age 60, or the planned retirement age if earlier; if the box is not ticked, no contributions are added. Salary is held constant. Estimate only, not an EPF statement.</p>${rw('Years to retirement','y1','s')}${rw('Years in retirement','y2','s')}`,`<h3 class="po">Fund needed at retirement</h3><div class="t" style="margin-top:8px"><table class="ret"><tr><th>Monthly spending (today’s RM)</th><th>First-year spending at retirement</th><th>Fund needed at retirement</th><th>Gap</th><th>Status</th><th>Funded</th></tr>${g}</table></div><p class="n noprint">Spending levels are editable. Fund needed = present value at retirement of annual spending, inflated to retirement and paid at the start of each year, with savings earning the return you enter. Gap shows once the EPF balance is keyed in or EPF contributions are ticked.</p><p class="n po">Fund needed = present value at retirement of annual spending, inflated to retirement and paid at the start of each year, with savings earning the return shown above.</p>`,`<h3>Retirement lifeline</h3><div id="rcard" data-dyn></div>`],0);
+// H
+h+='<div class="kb" id="end">'+sec('H','Estate planning (will / trust)',`<div class="g">${fld('Will done? (Y/N)',yn('will'))}${fld('Will: year made / drawn up by',inp('will_d'))}${fld('Trust done? (Y/N)',yn('trust'))}${fld('Trust: type / year / trustee',inp('trust_d'))}</div><div class="r"><span>Will status</span>${out('s_will','s')}</div><div class="r"><span>Trust status</span>${out('s_trust','s')}</div>${rw('Estate planning summary','es','s','b t')}`);
+// Assumptions
+const al=[['child','Child dependency age (years)'],['spouse','Years of spouse support'],['par','Years of parent / other support'],['emer','Emergency fund (months of income)'],['lifex','Life cover: multiple of annual income'],['ciy','Critical illness: years of income'],['pay','Accidental: years of income'],['rb','Medical min room & board (RM/day)'],['pre','Medical min pre-hospitalisation (days)'],['post','Medical min post-hospitalisation (days)'],['ann','Medical min annual limit (RM)'],['life','Medical min lifetime limit (RM)'],['plan','Retirement plan-to age (years)'],['rl_ind','Tax relief: individual (RM)'],['rl_epf','Tax relief cap: EPF (RM)'],['rl_life','Tax relief cap: life insurance / takaful (RM)'],['rl_med','Tax relief cap: education & medical insurance (RM)']];
+h+=sec('','Assumptions & benchmarks (editable)',`<div class="g">${al.map(([k,l])=>fld(l,inp('a_'+k,'number'))).join('')}</div><p class="n">Common rules of thumb and placeholders, not regulatory figures.</p>`,0).replace('<span class="no"></span>','').replace('<details class="card"','<details class="card noprint"')+'</div>';
+document.getElementById('app').innerHTML=h;
+document.getElementById('end').append(document.querySelector('.by'));
+document.getElementById('byg').innerHTML=fld('Name',inp('by'))+fld('Designation',inp('byt'),'wide')+fld('Phone',inp('byc','tel','inputmode="tel" autocomplete="tel" placeholder="e.g. 012-345 6789"'))+fld('Email',inp('bye','email','inputmode="email" autocomplete="email" placeholder="name@example.com"'),'wide');
+const today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
+setDates();applyLang();
+document.querySelectorAll('[data-k]').forEach(el=>{const v=rawM(el.dataset.k);el.value=el.dataset.m?fmtM(v):v});
+const cvt=document.getElementById('cvt');cvt.checked=S.cv_off!=='1';cvt.onchange=()=>{S.cv_off=cvt.checked?'':'1';save();calc()};
+const ept=document.getElementById('epft');ept.checked=S.epf_on==='1';ept.onchange=()=>{S.epf_on=ept.checked?'1':'';save();calc()};
+
+function lifeline(cov,need){
+ const mx=Math.max(need,cov,1),x0=16,x1=584,px=y=>x0+(x1-x0)*y/mx,st=mx<=12?1:mx<=30?2:5;
+ let s=`<svg viewBox="0 0 600 84" class="ll" role="img" aria-label="Years of income covered versus needed"><rect class="lt" x="${x0}" y="30" width="${x1-x0}" height="14" rx="7"/>`;
+ if(cov>0)s+=`<rect class="lc" x="${x0}" y="30" width="${Math.max(8,px(cov)-x0)}" height="14" rx="7"/>`;
+ if(need>cov)s+=`<rect class="lg2" x="${px(cov)}" y="30" width="${px(need)-px(cov)}" height="14"/>`;
+ const pn=px(need),bi=LANG!=='en',nx=bi?' · '+xl(`Perlu ${need.toFixed(1)} thn`,`需要 ${need.toFixed(1)} 年`):'';
+ s+=`<line class="lm" x1="${pn}" y1="20" x2="${pn}" y2="54"/><text class="nd" x="${pn}" y="14" text-anchor="${pn>x1-(bi?130:70)?'end':bi&&pn<x0+60?'start':'middle'}">Need ${need.toFixed(1)} yrs${nx}</text>`;
+ for(let t=0;t<=mx;t+=st)s+=`<text x="${px(t)}" y="70" text-anchor="middle">${t}</text>`;
+ return s+`<text x="${x1}" y="82" text-anchor="end">years of income${LANG==='en'?'':' · '+xl('tahun pendapatan','收入年数')}</text></svg>`}
+function yrsFunded(sv,a1,rr){if(!(a1>0))return Infinity;if(Math.abs(rr)<1e-9)return sv/a1;const q=1-sv*rr/(a1*(1+rr));return q<=0?Infinity:-Math.log(q)/Math.log(1+rr)}
+function retLine(rows,y2,sa){
+ const x0=84,x1=500,px=y=>x0+(x1-x0)*y/y2,st=y2<=12?1:y2<=30?2:5,H=34+rows.length*24;
+ let s=`<svg viewBox="0 0 600 ${H}" class="ll" role="img" aria-label="How long projected savings last at each monthly spending level">`;
+ for(let t=0;t<=y2;t+=st)s+=`<text x="${px(t)}" y="12" text-anchor="middle">${Math.round(sa+t)}</text>`;
+ rows.forEach((r,i)=>{const y=24+i*24,f=Math.min(r.n,y2),ok=r.n>=y2;
+  s+=`<text x="78" y="${y+10}" text-anchor="end">${r.l}</text><rect class="lt" x="${x0}" y="${y}" width="${x1-x0}" height="12" rx="6"/>`;
+  if(f>0)s+=`<rect class="lc" x="${x0}" y="${y}" width="${Math.max(6,px(f)-x0)}" height="12" rx="6"/>`;
+  if(!ok)s+=`<rect class="lg2" x="${px(r.n)}" y="${y}" width="${px(y2)-px(r.n)}" height="12"/>`;
+  const a=ok?Math.round(sa+y2):Math.floor(sa+r.n),t2=LANG==='en'?'':ok?xl('Dibiayai hingga '+a,'资金足够至 '+a+' 岁'):xl('Bertahan hingga '+a,'可维持至 '+a+' 岁');
+  s+=`<text x="${x1+8}" y="${y+10}" class="${ok?'':'nd'}">${ok?'Funded to '+a:'Lasts to '+a}${t2?`<tspan x="${x1+8}" dy="10" font-size="9" font-weight="400">${t2}</tspan>`:''}</text>`});
+ return s+`<line class="lm" x1="${x1}" y1="16" x2="${x1}" y2="${H-8}"/></svg>`}
+const MS={life:{t:'Life / Total Permanent Disability',s:'If you were no longer around',
+ g:(c,d,g)=>`If you were no longer around, your loved ones could only sustain up to <b>${c.toFixed(1)} years</b> of your income, against a protection need of <b>${d.toFixed(1)} years</b>: a shortfall of <b>${fm(g,'m')}</b>. <b>What this could mean:</b> your family may struggle to settle the home loan and other debts, keep the children’s education on track and maintain their current lifestyle, and may have to use up savings or sell assets to cope.`,
+ o:(x,c,d)=>`Excellent! Your life cover of <b>${fm(x,'m')}</b> meets your protection need${d>0?`, with a surplus of <b>${fm(d,'m')}</b>`:''}. Your loved ones would stay financially secure for up to <b>${c.toFixed(1)} years</b> of income even if you were no longer around. ${d>0?'You are ahead of the recommended level, which shows how seriously you take your family’s security. ':''}Well done on putting your family first.`},
+ ci:{t:'Critical Illness',s:'If you lose the ability to work through a critical illness',
+ g:(c,d,g)=>`If a critical illness left you unable to work, your family could only sustain up to <b>${c.toFixed(1)} years</b> of your income, against a recommended <b>${d.toFixed(1)} years</b>: a shortfall of <b>${fm(g,'m')}</b>. <b>What this could mean:</b> your income may stop while treatment costs, loan instalments and household bills carry on, so your family may have to use up savings or EPF, or take on debt, just to keep going.`,
+ o:(x,c,d)=>`Well done! Your critical illness cover of <b>${fm(x,'m')}</b> meets the recommended ${A('ciy')} years of income${d>0?`, with a surplus of <b>${fm(d,'m')}</b>`:''}. If illness kept you from working, your family would be protected for up to <b>${c.toFixed(1)} years</b>. ${d>0?'Staying ahead of the recommended level is a truly thoughtful safeguard for your loved ones.':'A thoughtful safeguard for your loved ones.'}`},
+ pa:{t:'Personal Accident',s:'If an accident leaves you unable to work',
+ g:(c,d,g)=>`If an accident left you unable to work or earn, your family could only sustain up to <b>${c.toFixed(1)} years</b> of your income, against a recommended <b>${d.toFixed(1)} years</b>: a shortfall of <b>${fm(g,'m')}</b>. <b>What this could mean:</b> your income may stop or fall sharply while medical, rehabilitation and daily living costs continue, so your family may have to use up savings, sell assets or borrow to cope.`,
+ o:(x,c,d)=>`Great job! Your accidental cover of <b>${fm(x,'m')}</b> meets the recommended ${A('pay')} years of income${d>0?`, with a surplus of <b>${fm(d,'m')}</b>`:''}, protecting your family for up to <b>${c.toFixed(1)} years</b> if an accident stopped you from earning. ${d>0?'Being ahead of the recommended level shows real care for your family. ':''}Well protected.`}};
+MS.life.x={
+ g:(c,d,g)=>xl(`Jika anda tiada lagi, orang tersayang anda hanya dapat bertahan sehingga <b>${c.toFixed(1)} tahun</b> pendapatan anda, berbanding keperluan perlindungan <b>${d.toFixed(1)} tahun</b>: kekurangan sebanyak <b>${fm(g,'m')}</b>. <b>Apa maknanya:</b> keluarga anda mungkin sukar melunaskan pinjaman rumah dan hutang lain, meneruskan pendidikan anak-anak dan mengekalkan gaya hidup sedia ada, serta mungkin terpaksa menggunakan simpanan atau menjual aset untuk menampung keperluan.`,
+  `如果您不在了，您的家人只能依靠您的收入维持 <b>${c.toFixed(1)} 年</b>，而保障需求为 <b>${d.toFixed(1)} 年</b>：缺口 <b>${fm(g,'m')}</b>。<b>这可能意味着：</b>您的家人可能难以偿还房屋贷款及其他债务，难以维持子女的教育计划和现有生活水平，并可能不得不动用储蓄或变卖资产来应对。`),
+ o:(x,c,d)=>xl(`Cemerlang! Perlindungan hayat anda sebanyak <b>${fm(x,'m')}</b> memenuhi keperluan perlindungan anda${d>0?`, dengan lebihan <b>${fm(d,'m')}</b>`:''}. Orang tersayang anda akan kekal selamat dari segi kewangan sehingga <b>${c.toFixed(1)} tahun</b> pendapatan walaupun anda tiada lagi. ${d>0?'Anda mendahului tahap yang disyorkan, yang menunjukkan betapa anda mengutamakan keselamatan keluarga anda. ':''}Syabas kerana mengutamakan keluarga anda.`,
+  `太棒了！您的人寿保障 <b>${fm(x,'m')}</b> 已达到所需保障${d>0?`，并有 <b>${fm(d,'m')}</b> 的盈余`:''}。即使您不在了，家人仍可获得长达 <b>${c.toFixed(1)} 年</b>收入的经济保障。${d>0?'您的保障高于建议水平，足见您对家人安稳的重视。':''}为把家人放在第一位而点赞。`)};
+MS.ci.x={
+ g:(c,d,g)=>xl(`Jika penyakit kritikal menyebabkan anda tidak dapat bekerja, keluarga anda hanya dapat bertahan sehingga <b>${c.toFixed(1)} tahun</b> pendapatan anda, berbanding <b>${d.toFixed(1)} tahun</b> yang disyorkan: kekurangan sebanyak <b>${fm(g,'m')}</b>. <b>Apa maknanya:</b> pendapatan anda mungkin terhenti sementara kos rawatan, ansuran pinjaman dan bil rumah terus berjalan, jadi keluarga anda mungkin terpaksa menggunakan simpanan atau KWSP, atau berhutang, sekadar untuk meneruskan hidup.`,
+  `如果重大疾病导致您无法工作，您的家人只能依靠您的收入维持 <b>${c.toFixed(1)} 年</b>，而建议保障为 <b>${d.toFixed(1)} 年</b>：缺口 <b>${fm(g,'m')}</b>。<b>这可能意味着：</b>您的收入可能中断，但治疗费用、贷款分期及家庭开销仍要继续，家人可能不得不动用储蓄或公积金 (EPF)，甚至借贷才能维持生活。`),
+ o:(x,c,d)=>xl(`Syabas! Perlindungan penyakit kritikal anda sebanyak <b>${fm(x,'m')}</b> memenuhi ${A('ciy')} tahun pendapatan yang disyorkan${d>0?`, dengan lebihan <b>${fm(d,'m')}</b>`:''}. Jika penyakit menghalang anda bekerja, keluarga anda akan dilindungi sehingga <b>${c.toFixed(1)} tahun</b>. ${d>0?'Mendahului tahap yang disyorkan ialah perlindungan yang amat prihatin untuk orang tersayang anda.':'Perlindungan yang prihatin untuk orang tersayang anda.'}`,
+  `做得好！您的危疾保障 <b>${fm(x,'m')}</b> 已达到建议的 ${A('ciy')} 年收入${d>0?`，并有 <b>${fm(d,'m')}</b> 的盈余`:''}。如果疾病使您无法工作，您的家人可获得长达 <b>${c.toFixed(1)} 年</b>的保障。${d>0?'保障高于建议水平，是对家人非常周到的安排。':'这是对家人周到的守护。'}`)};
+MS.pa.x={
+ g:(c,d,g)=>xl(`Jika kemalangan menyebabkan anda tidak dapat bekerja atau mencari pendapatan, keluarga anda hanya dapat bertahan sehingga <b>${c.toFixed(1)} tahun</b> pendapatan anda, berbanding <b>${d.toFixed(1)} tahun</b> yang disyorkan: kekurangan sebanyak <b>${fm(g,'m')}</b>. <b>Apa maknanya:</b> pendapatan anda mungkin terhenti atau merosot mendadak sementara kos perubatan, pemulihan dan sara hidup harian terus berjalan, jadi keluarga anda mungkin terpaksa menggunakan simpanan, menjual aset atau berhutang untuk menampung.`,
+  `如果意外导致您无法工作或赚取收入，您的家人只能依靠您的收入维持 <b>${c.toFixed(1)} 年</b>，而建议保障为 <b>${d.toFixed(1)} 年</b>：缺口 <b>${fm(g,'m')}</b>。<b>这可能意味着：</b>在医疗、康复及日常生活开销持续的同时，您的收入可能中断或大幅减少，家人可能不得不动用储蓄、变卖资产或借贷来应对。`),
+ o:(x,c,d)=>xl(`Hebat! Perlindungan kemalangan anda sebanyak <b>${fm(x,'m')}</b> memenuhi ${A('pay')} tahun pendapatan yang disyorkan${d>0?`, dengan lebihan <b>${fm(d,'m')}</b>`:''}, melindungi keluarga anda sehingga <b>${c.toFixed(1)} tahun</b> jika kemalangan menghalang anda daripada menjana pendapatan. ${d>0?'Mendahului tahap yang disyorkan menunjukkan keprihatinan sebenar terhadap keluarga anda. ':''}Terlindung dengan baik.`,
+  `很棒！您的意外保障 <b>${fm(x,'m')}</b> 已达到建议的 ${A('pay')} 年收入${d>0?`，并有 <b>${fm(d,'m')}</b> 的盈余`:''}，如果意外使您无法赚取收入，可保障家人长达 <b>${c.toFixed(1)} 年</b>。${d>0?'保障高于建议水平，体现了您对家人的真切关爱。':''}保障周全。`)};
+
+function calc(){
+ O={};
+ document.body.classList.toggle('nocv',S.cv_off==='1');
+ const dd=dobN(S.nric),ag=dd?age(dd):null;
+ O.dob=dd?dd.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';O.age=ag==null?'':ag;
+ const inc=n('inc'),annual=inc*12+n('bonus');O.annual=annual;
+ // income tax estimate (resident, YA2026): reliefs -> chargeable income -> bracket -> tax, less RM400 rebate when chargeable income <= RM35,000
+ if(annual>0){const cp=(v,c)=>Math.max(0,Math.min(v,c)),epr=cp(n('tx_epf'),A('rl_epf')),
+  rel=A('rl_ind')+epr+cp(n('tx_ins'),A('rl_life'))+cp(n('tx_med'),A('rl_med'))+Math.max(0,n('tx_oth')),ci=Math.max(0,annual-rel);let bd=TB[0];for(const x of TB)if(x[0]<ci)bd=x;
+  const gt=bd[2]+(ci-bd[0])*bd[1],tx=ci<=35000?Math.max(0,gt-400):gt;
+  O.tx_rel=rel;O.tx_ci=ci;O.tx_rate=Math.round(bd[1]*100)+'%';O.tx_pay=tx;O.tx_eff=(tx/annual*100).toFixed(1)+'%'}
+ else O.tx_rel=O.tx_ci=O.tx_rate=O.tx_pay=O.tx_eff='';
+ // dependants -> income replacement
+ let irep=0,dp=[];
+ for(let i=0;i<6;i++){const r=S['r'+i],d=S['d'+i],a=d?age(d):null;let y=0;
+  if(r)y=r==='Child'?(a==null?0:Math.max(0,A('child')-a)):r==='Spouse'?A('spouse'):A('par');
+  O['dag'+i]=a==null?'':a;O['dyr'+i]=r?y:'';
+  const al=n('al'+i),nd=r?al*12*y:0;if(r&&nd>0){dp.push({nm:S['nm'+i]||r,r,a,al,y,nd});irep+=nd}}
+ if(S.dep==='N'){irep=0;dp=[]}
+ O.dp=dp;
+ // C.1
+ let sm=0,st=0,pm=0;const pt={life:0,ci:0,pa:0,sv:0};for(let i=0;i<6;i++){sm+=n('sm'+i);st+=n('st'+i)}for(let i=0;i<7;i++){pm+=n('pm'+i);pt.life+=n('plf'+i);pt.ci+=n('pci'+i);pt.pa+=n('pac'+i);pt.sv+=n('psv'+i)}
+ O.sm=sm;O.st=st;O.pm=pm;O.pt_life=pt.life;O.pt_ci=pt.ci;O.pt_pa=pt.pa;O.pt_sv=pt.sv;O.annprem=pm*12;O.pp=annual?pm*12/annual:'';
+ // C.2
+ let td=0,tm=0;for(let i=0;i<6;i++)td+=n('o'+i);for(let i=0;i<7;i++)tm+=n('mo'+i);
+ O.td=td;O.tm=tm;O.cov=S.mrta==='Y'?n('o0'):0;O.net=Math.max(0,td-O.cov-n('oc'));O.net2=O.net;
+ const bal=inc-sm-pm-tm;O.cf_inc=inc;O.cf_sav=-sm;O.cf_prem=-pm;O.cf_debt=-tm;O.cf_bal=bal;
+ const tot=Math.max(inc,sm+pm+tm),pc=v=>tot?v/tot*100:0;
+ document.getElementById('bar').innerHTML=inc>0?`<div class="stack"><i class="s1" style="width:${pc(sm)}%"></i><i class="s2" style="width:${pc(pm)}%"></i><i class="s3" style="width:${pc(tm)}%"></i><i class="s4" style="width:${pc(Math.max(0,bal))}%"></i></div><div class="lgd"><span class="s1">${lb('Savings')} ${Math.round(sm/inc*100)}%</span><span class="s2">${lb('Premiums')} ${Math.round(pm/inc*100)}%</span><span class="s3">${lb('Commitments')} ${Math.round(tm/inc*100)}%</span><span class="s4">${lb('Balance')} ${Math.round(Math.max(0,bal)/inc*100)}%</span></div>${bal<0?`<p class="n">Savings, insurance premiums, commitments and expenses together exceed income by ${fm(-bal,'m')} a month.${xs(xl(`Jumlah simpanan, premium insurans, komitmen dan perbelanjaan melebihi pendapatan sebanyak ${fm(-bal,'m')} sebulan.`,`每月储蓄、保险保费、承担及开销合计超出收入 ${fm(-bal,'m')}。`))}</p>`:''}`:'';
+ // D
+ const emer=inc*A('emer');O.emer=emer;O.emx=inc?`${fm(inc,'m')} × ${A('emer')} months`:`monthly income × ${A('emer')} months`;
+ {const e=document.getElementById('emxx');e.lang=LA();e.textContent=LANG==='en'?'':xl('Dana kecemasan','应急基金')+' ('+(inc?`${fm(inc,'m')} × ${A('emer')} ${xl('bulan','个月')}`:xl(`pendapatan bulanan × ${A('emer')} bulan`,`月收入 × ${A('emer')} 个月`))+')'}O.irep=irep;O.sv=-st;
+ O.nb=Math.max(0,O.net+n('fin')+n('edu')+emer+irep-st);O.xr=annual*A('lifex');O.tg=Math.max(O.nb,O.xr);
+ document.getElementById('deplist').innerHTML=dp.map(x=>`<div class="r sm"><span>${esc(x.nm)} <small>(${lb(x.r)}${x.a!=null?', '+lb('age')+' '+x.a:''}) · ${fm(x.al,'m')} × 12 × ${x.y} ${lb('yrs')}</small></span><b>${fm(x.nd,'m')}</b></div>`).join('')||`<div class="r sm"><span>No dependants listed in Part B${xs(X('No dependants listed in Part B'))}</span><b>-</b></div>`;
+ const ex=dp[0];document.getElementById('depex').classList.toggle('noprint',!ex);document.getElementById('depex').innerHTML=ex?`Example: ${esc(ex.nm)} → ${fm(ex.al,'m')} per month × 12 months × ${ex.y} years = <b>${fm(ex.nd,'m')}</b>. Each dependant is calculated this way and added together.`+xs(xl(`Contoh: ${esc(ex.nm)} → ${fm(ex.al,'m')} sebulan × 12 bulan × ${ex.y} tahun = <b>${fm(ex.nd,'m')}</b>. Setiap tanggungan dikira dengan cara ini dan dijumlahkan.`,`示例：${esc(ex.nm)} → 每月 ${fm(ex.al,'m')} × 12 个月 × ${ex.y} 年 = <b>${fm(ex.nd,'m')}</b>。每位受抚养人均按此方式计算后相加。`)):'Example: RM1,500 per month × 12 months × 20 years = RM360,000. Add dependants in Part B to see each calculation.'+xs(xl('Contoh: RM1,500 sebulan × 12 bulan × 20 tahun = RM360,000. Tambah tanggungan dalam Bahagian B untuk melihat setiap pengiraan.','示例：每月 RM1,500 × 12 个月 × 20 年 = RM360,000。在 B 部分添加受抚养人即可查看每项计算。'));
+ // E
+ const cards=[];
+ [['life',O.tg],['ci',annual*A('ciy')],['pa',annual*A('pay')]].forEach(([k,nd])=>{
+  const x=O['pt_'+k],cvy=annual?x/annual:0,ndy=annual?nd/annual:0,ok=annual>0&&nd>0,df=ok?Math.round(x-nd):'';
+  O['cn_'+k]=nd;O['cd_'+k]=df;O['cy_'+k]=annual?cvy:'';
+  const M=MS[k];let msg,mx='',cls='';(O.em=O.em||{});
+  if(!ok){msg='Enter the client’s income to see this analysis.';mx=xl('Masukkan pendapatan pelanggan untuk melihat analisis ini.','请输入客户的收入以查看此分析。')}else if(df<0){cls='gap';msg=M.g(cvy,ndy,-df);mx=M.x.g(cvy,ndy,-df)}else{cls='ok';msg=M.o(x,cvy,df);mx=M.x.o(x,cvy,df)}
+  O.em[k]=msg.replace(/<[^>]+>/g,'');
+  const dl=df<0?`<span>Shortfall <b class="gap">${fm(-df,'m')}</b></span>`:df>0?`<span>Surplus <b class="ok">${fm(df,'m')}</b></span>`:'<span><b class="ok">Fully covered</b></span>';
+  const yx=v=>xl(`${v.toFixed(1)} thn`,`${v.toFixed(1)} 年`);
+  const dlx=!ok||LANG==='en'?'':df<0?`<span>${xl('Kekurangan','缺口')} <b class="gap">${fm(-df,'m')}</b></span>`:df>0?`<span>${xl('Lebihan','盈余')} <b class="ok">${fm(df,'m')}</b></span>`:`<span><b class="ok">${xl('Dilindungi sepenuhnya','已完全保障')}</b></span>`;
+  const kx=ok&&LANG!=='en'?`<div class="key xk" lang="${LA()}"><span>${xl('Dilindungi','已保障')} <b>${yx(cvy)}</b></span><span>${xl('Diperlukan','所需')} <b>${yx(ndy)}</b></span>${dlx}</div>`:'';
+  cards.push(`<div class="ec${ok?'':' noprint'}"><h4>${M.t}${xs(X(M.t))}</h4><p class="sb">${M.s}${xs(X(M.s))}</p>${ok?lifeline(cvy,ndy)+`<div class="key"><span>Covered <b>${cvy.toFixed(1)} yrs</b></span><span>Needed <b>${ndy.toFixed(1)} yrs</b></span>${dl}</div>`+kx:''}<div class="msg ${cls}">${msg}${xs(mx)}</div></div>`)});
+ cards.forEach((c,i)=>document.getElementById('ec'+i).innerHTML=c);document.getElementById('el').classList.toggle('noprint',!document.querySelector('#el .ec:not(.noprint)'));
+ // F
+ const mb=(k,min)=>S[k]===undefined||S[k]===''?'':(n(k)>=min?'OK':'GAP');
+ O.s_rb=mb('m_rb',A('rb'));O.s_pre=mb('m_pre',A('pre'));O.s_post=mb('m_post',A('post'));O.s_ann=mb('m_ann',A('ann'));
+ O.mn_rb=A('rb');O.mn_pre=A('pre');O.mn_post=A('post');O.mn_ann=A('ann');O.mn_life=A('life');
+ O.s_lt=S.m_lt==='Unlimited'?'OK':S.m_lt==='Key in amount'?(S.m_lt_v===undefined||S.m_lt_v===''?'':(n('m_lt_v')>=A('life')?'OK':'GAP')):'';
+ yl.forEach(([k])=>O['s_'+k]=S['m_'+k]?(S['m_'+k]==='Y'?'OK':'GAP'):'');
+ O.s_ncb=S.m_ncb?(S.m_ncb==='Y'?'OK':'GAP'):'';O.mg=['rb','pre','post','ann','lt','ncb',...yl.map(x=>x[0])].filter(k=>O['s_'+k]==='GAP').length;
+ // G
+ const ra=n('ret_age'),inf=n('g_infl')/100,rt=n('g_ret')/100,y1=ag==null?0:Math.max(0,ra-ag),y2=Math.max(0,A('plan')-Math.max(ra,ag==null?0:ag)),fac=Math.pow(1+inf,y1),rr=(1+rt)/(1+inf)-1,hb=S.epf_bal!==undefined&&S.epf_bal!=='',on=S.epf_on==='1',hs=hb||on;
+ // EPF: balance now grows at the EPF dividend rate; only if the client contributes, employee 11% + employer 13% (12% if monthly wages are above RM5,000) of monthly gross income is added each month until age 60 or the planned retirement age if earlier
+ let epf=0,emc=0,emr=0,eme=0,erp=inc>5000?12:13;if(hs){const er=A('epf_r')/100,rm=Math.pow(1+er,1/12)-1,cm=on&&ag!=null?Math.round(Math.max(0,Math.min(ra,60)-ag)*12):0;emr=on?inc*erp/100:0;eme=on?inc*11/100:0;emc=emr+eme;
+  epf=n('epf_bal')*Math.pow(1+er,y1)+emc*(Math.abs(rm)<1e-12?cm:(Math.pow(1+rm,cm)-1)/rm)*Math.pow(1+er,y1-cm/12)}
+ const sv=epf;O.epf_hb=hs;O.epf_on=on;O.epf_mc=on?emc:'';O.epf_mr=on?emr:'';O.epf_me=on?eme:'';O.epf_erp=erp;O.epf_mcs=on?(emc>0?fm(emc,'m')+' = '+fm(emr,'m')+' + '+fm(eme,'m'):'-'):'';O.epf_fv=hs?epf:'';
+ document.querySelectorAll('.ep').forEach(el=>el.classList.toggle('hid',!hs));document.querySelectorAll('.em').forEach(el=>el.classList.toggle('hid',!on));document.querySelectorAll('.e12').forEach(el=>el.classList.toggle('hid',erp!==12));document.querySelectorAll('.e13').forEach(el=>el.classList.toggle('hid',erp!==13));
+ O.y1=y1;O.y2=y2;O.fac=fac;const rows=[],sa=Math.max(ra,ag==null?0:ag);
+ for(let i=0;i<10;i++){const mv=S['rs'+i];if(mv===''||mv==null){['ra','rc','rg','rs_','rf'].forEach(p=>O[p+i]='');continue}
+  const a1=parseFloat(mv)*12*fac,pv=Math.abs(rr)<1e-9?a1*y2:a1*(1-Math.pow(1+rr,-y2))/rr*(1+rr);
+  O['ra'+i]=a1;O['rc'+i]=pv;O['rg'+i]=hs?Math.max(0,pv-sv):'';O['rs_'+i]=!hs?'':pv===0?'-':sv>=pv?'OK':'GAP';O['rf'+i]=hs&&pv?sv/pv:'';if(hs&&a1>0)rows.push({v:parseFloat(mv),l:fm(parseFloat(mv),'m'),n:yrsFunded(sv,a1,rr)})}
+ let rh='';
+ if(!hs)rh='<p class="n">Enter the EPF balance or tick EPF contributions to see the lifeline.'+xs(xl('Masukkan baki KWSP atau tandakan caruman KWSP untuk melihat garis hayat.','请输入公积金（EPF）结余或勾选公积金缴款以查看生命线。'))+'</p>';
+ else if(!rows.length||y2<=0)rh='<p class="n">Enter a planned retirement age below the plan-to age and at least one spending level.'+xs(xl('Masukkan umur persaraan yang dirancang di bawah umur perancangan hingga dan sekurang-kurangnya satu tahap perbelanjaan.','请输入低于规划年龄的计划退休年龄，并至少输入一个开销水平。'))+'</p>';
+ else{const best=Math.max(0,...rows.filter(r=>r.n>=y2).map(r=>r.v)),end=Math.round(sa+y2);
+  rh=retLine(rows,y2,sa)+`<div class="key"><span><b style="color:var(--ok)">Green</b> = years funded</span><span><b style="color:var(--gap)">Red</b> = shortfall to age ${end}</span></div>${LANG==='en'?'':`<div class="key xk" lang="${LA()}"><span><b style="color:var(--ok)">${xl('Hijau','绿色')}</b> = ${xl('tahun dibiayai','已有资金支持的年数')}</span><span><b style="color:var(--gap)">${xl('Merah','红色')}</b> = ${xl(`kekurangan sehingga umur ${end}`,`至 ${end} 岁的缺口`)}</span></div>`}<div class="msg ${best?'ok':'gap'}">${best?`Projected savings of <b>${fm(sv,'m')}</b> can fully fund up to <b>${fm(best,'m')}</b> a month (today’s RM) until age ${end}.`:`Projected savings of <b>${fm(sv,'m')}</b> do not yet fully fund any listed monthly spending level until age ${end}.`}${xs(best?xl(`Unjuran simpanan sebanyak <b>${fm(sv,'m')}</b> dapat membiayai sepenuhnya sehingga <b>${fm(best,'m')}</b> sebulan (RM hari ini) hingga umur ${end}.`,`预计储蓄 <b>${fm(sv,'m')}</b> 足以完全支持每月最高 <b>${fm(best,'m')}</b>（今日 RM）的开销，直至 ${end} 岁。`):xl(`Unjuran simpanan sebanyak <b>${fm(sv,'m')}</b> belum dapat membiayai sepenuhnya mana-mana tahap perbelanjaan bulanan yang disenaraikan sehingga umur ${end}.`,`预计储蓄 <b>${fm(sv,'m')}</b> 尚不足以完全支持所列任何每月开销水平至 ${end} 岁。`))}</div>`}
+ {const rc=document.getElementById('rcard');rc.innerHTML=rh;rc.parentNode.classList.toggle('noprint',!rc.querySelector('svg'))}document.body.classList.toggle('noepf',!hs);
+ // H
+ const w=S.will,t=S.trust;O.s_will=w?(w==='Y'?'OK':'GAP'):'';O.s_trust=t?(t==='Y'?'OK':'GAP'):'';
+ O.es=!w&&!t?'':(!w||!t)?'Incomplete':w==='Y'&&t==='Y'?'Will & trust in place':w==='Y'?'Will only - no trust':t==='Y'?'Trust only - no will':'No will or trust';
+ document.querySelectorAll('[data-show]').forEach(el=>el.classList.toggle('hid',S[el.dataset.show]!==(el.dataset.sv||'Key in amount')));
+ document.querySelectorAll('[data-o]').forEach(el=>{const v=O[el.dataset.o],f=el.dataset.f,sd=f==='sf'||f==='sa',nm=typeof v==='number';
+  const tx=fm(v,f);let xt='';
+  if(LANG!=='en'){if(f==='sf')xt=X(tx);else if(f==='s'&&typeof v==='string')xt=X(v)||O['x_'+el.dataset.o]||'';else if(f==='y'&&nm)xt=xl(`${v.toFixed(1)} thn`,`${v.toFixed(1)} 年`)}
+  el.innerHTML=esc(tx)+xs(xt);
+  el.classList.toggle('ok',sd?(nm&&(f==='sf'?v>=0:v>0)):v==='OK');
+  el.classList.toggle('gap',sd?(nm&&v<0):v==='GAP')});
+ const tl=(t,k)=>{const d=O['cd_'+k],y=O['cy_'+k],ys=typeof y==='number'?y.toFixed(1)+' yrs of income':'',n1=typeof y==='number'?y.toFixed(1):'';
+  if(typeof d!=='number')return {t,h:'-',hx:'',s:'Enter income',sx:xl('Masukkan pendapatan','请输入收入'),c:''};
+  const cv=xl(`Dilindungi ${n1} tahun pendapatan`,`已保障 ${n1} 年收入`);
+  return d<0?{t,h:'Shortfall '+fm(-d,'m'),hx:LANG==='en'?'':xl('Kekurangan ','缺口 ')+fm(-d,'m'),s:'Can sustain '+ys,sx:xl(`Boleh bertahan ${n1} tahun pendapatan`,`可维持 ${n1} 年收入`),c:'gap'}:d>0?{t,h:'Surplus '+fm(d,'m'),hx:LANG==='en'?'':xl('Lebihan ','盈余 ')+fm(d,'m'),s:'Covered '+ys,sx:cv,c:'ok'}:{t,h:'Fully covered',hx:xl('Dilindungi sepenuhnya','已完全保障'),s:'Covered '+ys,sx:cv,c:'ok'}};
+ document.getElementById('tiles').innerHTML=[tl('Life / Total Permanent Disability','life'),tl('Critical Illness','ci'),tl('Personal Accident','pa')].map(x=>`<div class="tile"><small>${x.t}${xs(X(x.t))}</small><b class="${x.c}">${x.h}${xs(x.hx)}</b><span class="yr${x.h==='-'?' noprint':''}">${x.s}${xs(x.sx)}</span></div>`).join('');
+ markBlank();
+}
+// Rows, lines and fields with a label but no value get class "nil". Only the print styles hide it, so the screen never changes
+function markBlank(){
+ const nil=(el,on)=>el.classList.toggle('nil',on),all=(q,el=document)=>[...el.querySelectorAll(q)],nocv=S.cv_off==='1';
+ all('#app tr,#app .r,#app .f').forEach(el=>{
+  const v=all('input:not([type=checkbox]),select,[data-o]',el).filter(x=>!x.classList.contains('hid')&&!(nocv&&/^psv/.test(x.dataset.k||'')));
+  if(v.length)nil(el,!v.some(x=>(x.dataset.o?x.textContent:x.value==='Key in amount'?'':x.value).trim()))});
+ all('#app table').forEach(t=>nil(t.parentNode,all('tr',t).every(x=>x.querySelector('th')||x.matches('.nil'))));
+ all('#app .g').forEach(g=>nil(g,[...g.children].every(x=>x.matches('.nil,.hid'))));
+ nil(document.getElementById('sH'),all('#sH .f,#sH .r').every(x=>x.matches('.nil')));
+}
+document.addEventListener('input',ev=>{const t=ev.target,k=t.dataset&&t.dataset.k;if(k){const m=t.dataset.m;S[k]=m?cleanM(t.value):t.value;save();document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==t)o.value=m?fmtM(S[k]):S[k]});calc()}});
+document.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&t.dataset.m&&t.dataset.k)t.value=rawM(t.dataset.k)});
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t.dataset&&t.dataset.m&&t.dataset.k)t.value=fmtM(rawM(t.dataset.k))});
+calc();
+const lgs=document.getElementById('lang');lgs.value=LANG;
+lgs.onchange=()=>{LANG=lgs.value;try{localStorage.setItem('print-test-cpa-lang',LANG)}catch(e){}applyLang();setDates();calc()};
+// PDF / print
+let was=[];
+function prep(){
+ try{document.activeElement.blur()}catch(e){}
+ document.querySelectorAll('.pv').forEach(x=>x.remove());
+ document.querySelectorAll('input,select').forEach(el=>{
+  if(el.closest('.noprint')||el.classList.contains('hid')||el.type==='checkbox')return;
+  let t=el.tagName==='SELECT'?(el.selectedIndex>=0&&el.value!=='Key in amount'?el.options[el.selectedIndex].text:''):el.value;
+  if(el.type==='date'&&el.value){const d=new Date(el.value+'T00:00:00');if(!isNaN(d))t=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+  const s=document.createElement('span');s.className='pv'+(el.classList.contains('pn')?' pnv':'')+(el.type==='date'?' nw':'')+(el.dataset.m?' am':'');s.textContent=t;el.insertAdjacentElement('beforebegin',s)});
+}
+window.addEventListener('beforeprint',()=>{prep();const d=[...document.querySelectorAll('details')];was=d.map(x=>x.open);d.forEach(x=>x.open=true);document.body.classList.toggle('hn',document.getElementById('hn').checked);tie()});
+// When Part H is blank it does not print, so while printing "Prepared by" joins the last retirement card instead of risking a page of its own
+function tie(){untie();if(!document.querySelector('#sH.nil'))return;const k=[...document.querySelectorAll('#sG .kp:not(.noprint)')].pop(),w=document.createElement('div');w.className='kb tie';k.before(w);w.append(k,document.querySelector('.by'))}
+function untie(){const w=document.querySelector('.tie');if(w){document.getElementById('end').append(w.querySelector('.by'));w.replaceWith(...w.childNodes)}}
+window.addEventListener('afterprint',()=>{untie();[...document.querySelectorAll('details')].forEach((x,i)=>x.open=was[i])});
+document.getElementById('pdf').onclick=()=>{try{prep();window.print()}catch(e){}};
+document.getElementById('cp').onclick=()=>{
+ const sd=k=>{const d=O['cd_'+k];return typeof d!=='number'?'-':d<0?'shortfall '+fm(-d,'m'):d>0?'surplus '+fm(d,'m'):'fully covered'};
+ const t=`Client protection summary (RM)\nPrepared for: ${S.name||'-'}  Age: ${O.age||'-'}\nAnnual income: ${fm(O.annual,'m')||'-'}\nLife target: ${fm(O.tg,'m')||'-'}  (${sd('life')})\nCI: ${sd('ci')}\nPA: ${sd('pa')}\nMedical gaps: ${O.mg}\nEstate: ${O.es||'-'}\nPrepared by: ${[S.by,S.byt,S.byc,S.bye].filter(Boolean).join(' · ')||'-'}`;
+ const ta=document.getElementById('ta');ta.value=t;ta.style.display='block';ta.select();
+ try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
+};
+let armed=0;
+document.getElementById('clr').onclick=ev=>{
+ if(!armed){armed=1;ev.target.textContent='Tap again to clear';setTimeout(()=>{armed=0;ev.target.textContent='Clear client'},4000);return}
+ const keep={by:S.by,byt:S.byt,byc:S.byc,bye:S.bye,cv_off:S.cv_off};try{localStorage.setItem(KEY,JSON.stringify(keep))}catch(e){}location.reload();
+};
+
+// ---------- Google Sheets: save each client as a new tab ----------
+let G={};try{G=JSON.parse(localStorage.getItem('print-test-cpa-gs'))||{}}catch(e){G={}}
+const gv=id=>document.getElementById(id);
+gv('gu').value=G.url||'';gv('gk').value=G.key||'';gv('gl').value=G.sheet||'';gv('gn').checked=G.nric!==false;gv('gs').open=!G.url;
+['gu','gk','gl','gn'].forEach(id=>gv(id).addEventListener('input',()=>{G={url:gv('gu').value.trim(),key:gv('gk').value.trim(),sheet:gv('gl').value.trim(),nric:gv('gn').checked};try{localStorage.setItem('print-test-cpa-gs',JSON.stringify(G))}catch(e){}}));
+const msg=(t,bad,href)=>{const m=gv('svm');m.textContent=t;m.style.color=bad?'var(--gap)':'var(--ok)';if(href){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=' Open tab';m.appendChild(a)}};
+const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/s\/|macros\/s\/)[\w-]+\/exec$/.test(u||'');
+async function post(body){const r=await fetch(G.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
+function sheetRows(incNric){
+ const R=[],add=(t,c,m,p)=>R.push({t,c,m:m||[],p:p||[]}),v=x=>x===''||x==null||(typeof x==='number'&&!isFinite(x))?'':typeof x==='number'?Math.round(x*100)/100:x,
+  mv=k=>S[k]===undefined||S[k]===''?'':n(k),yv=i=>mv('yr'+i);
+ add('h1',['Client Protection Analysis (all amounts in RM)']);
+ add('row',['Prepared for',S.name||'']);add('row',['Prepared on',today]);add('row',['Prepared by',S.by||'',S.byt||'']);add('row',['Phone',S.byc||'']);add('row',['Email',S.bye||'']);
+ add('row',['Saved on (MYT)',new Date().toLocaleString('en-GB',{timeZone:'Asia/Kuala_Lumpur'})]);add('blank',[]);
+ add('sec',['A. CLIENT PROFILE']);
+ if(incNric)add('row',['NRIC no.',S.nric||'']);
+ add('row',['Date of birth',O.dob]);add('row',['Age (years)',v(O.age)]);add('row',['Occupation',S.occ||'']);add('row',['Marital status',S.mar||'']);add('row',['Has financial dependants?',S.dep||'']);add('row',['Planned retirement age',n('ret_age')]);
+ add('row',['Monthly gross income',n('inc')],[1]);add('row',['Annual bonus / other income',n('bonus')],[1]);add('tot',['Annual income',O.annual],[1]);
+ if(O.annual>0){add('row',['Tax bracket (YA2026, estimate)',O.tx_rate]);if(S.tx_ins)add('row',['Life insurance / takaful premium paid (yearly)',n('tx_ins')],[1]);if(S.tx_med)add('row',['Education & medical insurance premium paid (yearly)',n('tx_med')],[1]);
+  add('row',['Total tax reliefs',O.tx_rel],[1]);add('row',['Chargeable income',O.tx_ci],[1]);add('row',['Estimated tax payable (yearly)',O.tx_pay],[1]);add('row',['Effective tax rate',O.tx_eff])}
+ add('blank',[]);
+ add('sec',['B. DEPENDANTS']);add('th',['Relationship','Name','Date of birth','Age','Years of support','Monthly allowance']);
+ for(let i=0;i<6;i++)if(S['r'+i])add('row',[S['r'+i],S['nm'+i]||'',S['d'+i]||'',v(O['dag'+i]),v(O['dyr'+i]),n('al'+i)],[5]);
+ add('blank',[]);add('sec',['C. FINANCIAL POSITION']);
+ add('sub',['C.1 Savings & investments']);add('th',['Item','Monthly','Total to date']);
+ sl.forEach((x,i)=>{if(S['sm'+i]||S['st'+i])add('row',[x,n('sm'+i),n('st'+i)],[1,2])});
+ add('tot',['Total savings & investments',O.sm,O.st],[1,2]);
+ add('sub',['Insurance premiums']);const cvo=S.cv_off!=='1';add('th',['Item','Monthly premium','Life / TPD cover','Critical illness cover','Accidental cover',...(cvo?['Cash value']:[])]);
+ for(let i=0;i<7;i++)if((cvo?['pm','plf','pci','pac','psv']:['pm','plf','pci','pac']).some(p=>S[p+i]))add('row',['Policy / certificate '+(i+1),n('pm'+i),n('plf'+i),n('pci'+i),n('pac'+i),...(cvo?[n('psv'+i)]:[])],[1,2,3,4,5]);
+ add('tot',['Total insurance premiums / cover (all policies)',O.pm,O.pt_life,O.pt_ci,O.pt_pa,...(cvo?[O.pt_sv]:[])],[1,2,3,4,5]);add('row',['Total insurance premiums (yearly)',O.pm*12],[1]);
+ add('sub',['C.2 Debts & commitments']);add('th',['Item','Outstanding','Monthly','Remaining years','Home loan covered by MRTA/MLTA?']);
+ dn.forEach((x,i)=>{if(S['o'+i]||S['mo'+i]||(i===0&&S.mrta))add('row',[x,i===6?'':n('o'+i),n('mo'+i),i===6?'':yv(i),i?'':S.mrta||''],[1,2])});
+ add('tot',['Total debts / total monthly commitments & expenses',O.td,O.tm],[1,2]);
+ add('row',['Less: home loan covered by MRTA/MRTT / MLTA/MLTT',O.cov],[1]);add('row',['Less: other debt covered',n('oc')],[1]);add('tot',['Net debts to be protected',O.net],[1]);
+ add('sub',['Monthly cash-flow analysis']);
+ add('row',['Monthly gross income',n('inc')],[1]);add('row',['Less: monthly savings & investments',-O.sm],[1]);add('row',['Less: monthly insurance premiums',-O.pm],[1]);add('row',['Less: monthly debts, commitments & expenses',-O.tm],[1]);add('tot',['Balance after savings, premiums & debts',O.cf_bal],[1]);
+ add('blank',[]);add('sec',['D. LIFE (DEATH / TPD) NEEDS ANALYSIS']);
+ add('row',['Net debts (from C.2)',O.net],[1]);add('row',['Final expenses / estate admin',n('fin')],[1]);add('row',['Children’s education fund',n('edu')],[1]);
+ add('row',['Emergency fund ('+O.emx+')',O.emer],[1]);add('row',['Income replacement for dependants',O.irep],[1]);
+ (O.dp||[]).forEach(x=>add('note',['     '+x.nm+' ('+x.r+(x.a!=null?', age '+x.a:'')+'): RM'+Math.round(x.al).toLocaleString('en-MY')+' × 12 × '+x.y+' yrs',x.nd],[1]));
+ add('row',['Less: savings & investments to offset (from C.1)',-O.st],[1]);add('tot',['Needs-based life requirement',O.nb],[1]);
+ add('row',['Rule-of-thumb requirement ('+A('lifex')+'× annual income)',O.xr],[1]);add('tot',['Life target used (higher of the two)',O.tg],[1]);
+ add('blank',[]);add('sec',['E. EXISTING COVERAGE vs NEED']);add('th',['Cover','Existing sum assured','Needed','Shortfall (-) / surplus (+)','Status','Years of income covered']);
+ [['life','Life / Total Permanent Disability'],['ci','Critical Illness'],['pa','Personal Accident']].forEach(([k,l])=>add('row',[l,O['pt_'+k],O['cn_'+k],O['cd_'+k],fm(O['cd_'+k],'sf'),v(O['cy_'+k])],[1,2,3]));
+ if(cvo)add('row',['Cash value of policies (from C.1), for reference',O.pt_sv],[1]);add('row',['Total annual premium, all policies',O.annprem],[1]);add('row',['Premium as % of annual income',v(O.pp)],[],[1]);
+ [['life','Life / Total Permanent Disability'],['ci','Critical Illness'],['pa','Personal Accident']].forEach(([k,l])=>add('note',[l+': '+((O.em||{})[k]||'')]));
+ add('blank',[]);add('sec',['F. MEDICAL COVERAGE']);
+ add('row',['Insurer',S.m_name||'']);add('row',['Plan name',S.m_plan||'']);add('row',['Deductible / co-insurance',S.m_ded||'']);add('row',['Outpatient cancer / kidney annual limit',mv('m_oplim')],[1]);add('row',['Renewable up to age / premium type',S.m_renew||'']);add('row',['Annual medical premium',mv('m_prem')],[1]);
+ add('th',['Benefit','Client’s plan','Suggested minimum','Status']);
+ add('row',['Daily room & board (RM/day)',mv('m_rb'),A('rb'),O.s_rb],[1,2]);add('row',['ICU (no. of days)',mv('m_icud')]);
+ add('row',['Pre-hospitalisation (days)',mv('m_pre'),A('pre'),O.s_pre]);add('row',['Post-hospitalisation (days)',mv('m_post'),A('post'),O.s_post]);
+ add('row',['Annual limit',mv('m_ann'),A('ann'),O.s_ann],[1,2]);
+ add('row',['Lifetime limit',S.m_lt==='Unlimited'?'Unlimited':S.m_lt==='Key in amount'?mv('m_lt_v'):'',A('life'),O.s_lt],[1,2]);
+ yl.forEach(([k,l])=>add('row',[l,S['m_'+k]||'','',O['s_'+k]||'']));
+ add('row',['Parent accompanying child (RM/day)',S.m_par==='As charged'?'As charged':S.m_par==='Key in amount'?mv('m_par_v'):'']);
+ add('row',['No claims benefit',S.m_ncb==='Y'?'Yes – '+(S.m_ncb_v||'amount not selected'):S.m_ncb==='N'?'No':'','',O.s_ncb||'']);
+ add('tot',['Medical gaps (count)',O.mg]);
+ add('blank',[]);add('sec',['G. RETIREMENT NEED']);
+ add('row',['Planned retirement age',n('ret_age')]);if(S.epf_bal!==undefined&&S.epf_bal!=='')add('row',['EPF balance now',mv('epf_bal')],[1]);add('row',['EPF dividend rate (% p.a.)',A('epf_r')+'%']);add('row',['Client contributes to EPF',O.epf_on?'Yes':'No']);
+ if(O.epf_on){add('row',['Monthly EPF contribution ('+(O.epf_erp+11)+'% of monthly gross income)',O.epf_mc],[1]);add('row',['Employer share ('+O.epf_erp+'%)',O.epf_mr],[1]);add('row',['Employee share (11%)',O.epf_me],[1])}
+ if(O.epf_hb)add('tot',['Projected EPF savings at retirement',O.epf_fv],[1]);
+ add('row',['Inflation rate (% p.a.)',n('g_infl')/100],[],[1]);add('row',['Savings return after retirement (% p.a.)',n('g_ret')/100],[],[1]);
+ add('row',['Years to retirement',v(O.y1)]);add('row',['Years in retirement',v(O.y2)]);
+ add('th',['Monthly spending (today’s RM)','First-year spending at retirement','Fund needed at retirement','Gap vs projected savings','Status','Funded (%)']);
+ for(let i=0;i<10;i++)if(O['ra'+i]!=='')add('row',[n('rs'+i),O['ra'+i],O['rc'+i],O['rg'+i],O['rs_'+i],v(O['rf'+i])],[0,1,2,3],[5]);
+ add('blank',[]);add('sec',['H. ESTATE PLANNING (WILL / TRUST)']);
+ add('row',['Will done?',S.will||'',O.s_will||'']);add('row',['Will: year made / drawn up by',S.will_d||'']);add('row',['Trust done?',S.trust||'',O.s_trust||'']);add('row',['Trust: type / year / trustee',S.trust_d||'']);add('tot',['Estate planning summary',O.es||'']);
+ add('blank',[]);add('note',['This analysis is based on the information provided and the assumptions shown. It illustrates the protection position to support planning and is not a guarantee or an offer of any product.']);add('note',['Income tax and EPF figures are estimates only, based on the rates and assumptions stated; they are not a tax filing or an EPF statement.']);
+ return R}
+gv('gt').onclick=async()=>{
+ if(!okUrl(G.url)||!G.key){msg('Enter the web app URL (ending /exec) and the secret key first.',1);return}
+ msg('Testing…');
+ try{const j=await post({key:G.key,action:'ping'});j.ok?msg('Connected to your sheet: '+(j.title||'OK')+(j.v>=2?'':'. To use “Open client”, update the Apps Script (Code.gs) and deploy a new version.')):msg('Not connected: '+j.error,1)}
+ catch(e){msg('Could not reach the web app. Check the URL, and that access is set to “Anyone”.',1)}};
+gv('go').onclick=()=>{const u=G.sheet||'';/^https:\/\/docs\.google\.com\/spreadsheets\//.test(u)?window.open(u,'_blank','noopener'):msg('Add your sheet link in the connection settings first.',1)};
+let sarm=0,stm;const sb=gv('sv'),slabel=sb.textContent;
+const sreset=()=>{sarm=0;clearTimeout(stm);sb.textContent=slabel};
+sb.onclick=async()=>{
+ const nm=(S.name||'').trim();
+ if(!nm){msg('Enter the client’s name under “Prepared for” first.',1);return}
+ if(!okUrl(G.url)||!G.key){msg('Add your web app URL and secret key under “Google Sheets connection” first.',1);gv('gs').open=true;return}
+ if(!sarm){sarm=1;sb.textContent='Tap again: save “'+nm+'” as a new tab';stm=setTimeout(sreset,6000);return}
+ sreset();sb.disabled=true;msg('Saving…');
+ try{const j=await post({key:G.key,name:nm,rows:sheetRows(G.nric!==false),data:dataOf()});
+  j.ok?msg('Saved as new tab “'+j.sheet+'”.'+(j.openable?'':' (To make it openable later, update the Apps Script first.)'),0,/^https:\/\/docs\.google\.com\//.test(j.url||'')?j.url:''):msg('Not saved: '+j.error,1)}
+ catch(e){msg('Could not confirm the save. Check your sheet before saving again, so you don’t get a duplicate tab.',1)}
+ sb.disabled=false};
+// ---------- Open a saved client from the sheet ----------
+const okKey=k=>/^[A-Za-z0-9_]{1,40}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype';
+function dataOf(){const o={};for(const k of Object.keys(S)){if(k==='cv_off'||!okKey(k))continue;const v=S[k];if(v===''||v==null||typeof v==='object')continue;if(k==='nric'&&G.nric===false)continue;o[k]=String(v)}return JSON.stringify({v:1,S:o})}
+const LD={items:[],loaded:0},lq=gv('lq'),ll=gv('ll'),PREFK=['by','byt','byc','bye','cv_off'];
+const fmtT=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('en-GB',{timeZone:'Asia/Kuala_Lumpur',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const isDef=k=>(k in D0&&String(S[k])===String(D0[k]))||(/^rs\d$/.test(k)&&String(S[k])===String(1000*(+k.slice(2)+1)));
+const hasData=()=>Object.keys(S).some(k=>!PREFK.includes(k)&&!isDef(k)&&S[k]!==''&&S[k]!=null);
+function drawList(){
+ const q=lq.value.trim().toLowerCase(),its=LD.items.filter(x=>!q||(x.tab+' '+(x.name||'')).toLowerCase().includes(q));
+ ll.textContent='';
+ if(!LD.items.length){ll.textContent=LD.loaded?'No openable clients yet. Save a client to the sheet and it will appear here.':'';return}
+ if(!its.length){ll.textContent='No match.';return}
+ its.forEach(x=>{const r=document.createElement('div'),sp=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),bt=document.createElement('button');
+  r.className='r';b.textContent=x.tab;sm.textContent=fmtT(x.saved)?'  ·  saved '+fmtT(x.saved):'';sp.append(b,sm);bt.textContent='Open';bt.onclick=()=>openClient(x,bt);r.append(sp,bt);ll.append(r)})}
+async function refreshList(){
+ if(!okUrl(G.url)||!G.key){msg('Add your web app URL and secret key under “Google Sheets connection” first.',1);gv('gs').open=true;return}
+ msg('Loading your saved clients…');
+ try{const j=await post({key:G.key,action:'list'});
+  if(j.ok){LD.items=Array.isArray(j.items)?j.items.filter(x=>x&&typeof x.tab==='string').slice(0,300):[];LD.loaded=1;drawList();msg(LD.items.length?LD.items.length+' saved client'+(LD.items.length===1?'':'s')+' found.':'No openable clients found yet.')}
+  else if(/Nothing to save/i.test(j.error||''))msg('Your Apps Script is still the old version. Paste the updated Code.gs, then Deploy > Manage deployments > Edit > New version, and try again.',1);
+  else msg('Could not load the list: '+j.error,1)}
+ catch(e){msg('Could not reach the web app. Check the URL, and that access is set to “Anyone”.',1)}}
+let oarm=null,otm;
+async function openClient(x,bt){
+ if(hasData()&&oarm!==x.tab){oarm=x.tab;bt.textContent='Tap again to replace the current client';clearTimeout(otm);otm=setTimeout(()=>{oarm=null;bt.textContent='Open'},6000);return}
+ oarm=null;clearTimeout(otm);bt.disabled=true;msg('Opening “'+x.tab+'”…');
+ try{const j=await post({key:G.key,action:'load',tab:x.tab});
+  if(!j.ok){msg('Could not open: '+j.error,1);bt.disabled=false;return}
+  const d=JSON.parse(j.data),o=d&&d.S&&typeof d.S==='object'?d.S:null;if(!o)throw new Error('bad data');
+  const ns={};for(const k of Object.keys(o)){if(!okKey(k)||k==='cv_off')continue;const v=o[k];if(typeof v==='string'||typeof v==='number')ns[k]=String(v)}
+  for(const k of ['by','byt','byc','bye'])if(S[k])ns[k]=S[k];
+  if(S.cv_off!==undefined)ns.cv_off=S.cv_off;
+  localStorage.setItem(KEY,JSON.stringify(ns));sessionStorage.setItem('print-test-cpa-opened',JSON.stringify({tab:x.tab,saved:x.saved,nric:!!ns.nric}));location.reload()}
+ catch(e){msg('Could not open that client. Try again, or check your connection.',1);bt.disabled=false}}
+gv('ld').onclick=()=>{gv('lc').open=true;gv('lc').scrollIntoView({behavior:'smooth',block:'nearest'});refreshList()};
+gv('lr').onclick=refreshList;lq.addEventListener('input',drawList);
+try{const o=JSON.parse(sessionStorage.getItem('print-test-cpa-opened')||'null');if(o){sessionStorage.removeItem('print-test-cpa-opened');msg('Opened “'+String(o.tab).slice(0,100)+'”'+(fmtT(o.saved)?' (saved '+fmtT(o.saved)+')':'')+'. Check the figures; saving again adds a new tab.'+(o.nric?'':' The NRIC was not saved in the sheet, so enter it again if needed.'),0)}}catch(e){}
+</script>
+</body>
+</html>
