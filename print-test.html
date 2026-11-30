@@ -100,6 +100,14 @@ small{color:var(--mut)}
 .by .g{grid-template-columns:repeat(3,1fr)}
 .f.wide{grid-column:span 2}
 @media (max-width:600px){.by .g{grid-template-columns:1fr}.f.wide{grid-column:auto}}
+.nx{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.nx .f{margin-top:10px}
+.nx textarea{display:block;height:auto;min-height:84px;margin:0;padding:8px;font:16px/1.4 -apple-system,Arial,sans-serif;background:var(--in);color:var(--inf);resize:vertical}
+#nx>.n{margin:0 0 10px}
+.pt{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:9px 12px;margin:0 0 6px;border-left:4px solid var(--gold);border-radius:8px;background:var(--hl);overflow-wrap:anywhere}
+.pt.ok{background:var(--okb);border-color:var(--ok)}
+.pt input{width:20px;height:20px;flex:none;padding:0;margin:0}
+.pt.off>span{opacity:.5}
 .pv,.ph,.po{display:none}
 .x2,.xd{display:block;font:400 .84em/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:0;color:var(--mut)}
 th .x2{font-size:10px;color:#c9d3e6}
@@ -115,6 +123,7 @@ h3 .x2{font-size:11px;font-weight:500;letter-spacing:.03em;margin-top:1px}
 .ec h4 .xd{font-size:12px;margin-top:1px}
 .ec .sb .xd{font-size:11px}
 .msg .xd{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(128,128,128,.45);font-size:13px;color:var(--fg)}
+.pt .xd{margin-top:3px;font-size:13px;color:var(--fg)}
 .key.xk{margin-top:0}
 .n .xd{margin-top:2px}
 .lg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px}
@@ -246,6 +255,16 @@ textarea{width:100%;height:110px;margin-top:8px;font:13px monospace;background:v
  .f.ck input{-webkit-appearance:checkbox!important;appearance:auto!important;width:12px!important;height:12px!important;margin:2px 0!important}
  .pn{color:#fff!important}
  textarea{display:none!important}
+ /* #nxp = the printed copy of the parts below "Prepared by" (see drawPoints). Each point sits in its own .kb, so a long list can
+    continue on the next page. The heading shares one with its first point; the last few points share one with the disclaimers */
+ #end.sp{break-inside:auto}
+ #nxp{margin-top:10px}
+ #nxp .kb>h3:first-child{margin-top:8px}
+ .pt{display:block;font-size:12px;padding:3px 10px;margin:0 0 3px}
+ .pt .xd{margin-top:1px}
+ body.bi .pt{font-size:10px;padding:2.5px 9px;margin:0 0 3px}
+ body.bi .pt .xd{font-size:9.5px}
+ body.bi .pt .xd[lang=zh-Hans]{font-size:10.5px}
 }
 </style>
 </head>
@@ -287,13 +306,22 @@ textarea{width:100%;height:110px;margin-top:8px;font:13px monospace;background:v
 </div></details>
 <div class="tiles" id="tiles"></div>
 <div id="app"></div>
-<section class="by">
+<div class="kb" id="byw"><section class="by">
  <div class="pb">Prepared by</div>
  <div class="g" id="byg"></div>
  <p class="n" id="pon"></p>
+ <div class="po" id="byd"></div>
+</section></div>
+<div id="nx">
+<section class="nx noprint"><div class="pb">Advice &amp; improvements</div><div id="pl_a"></div><label class="f"><span>Your own points (one per line)</span><textarea data-k="own_a" rows="3" maxlength="1500"></textarea></label></section>
+<section class="nx noprint"><div class="pb">What you have done well</div><div id="pl_g"></div><label class="f"><span>Your own points (one per line)</span><textarea data-k="own_g" rows="3" maxlength="1500"></textarea></label></section>
+<p class="n noprint">Untick a point to leave it out of the PDF and the Google Sheet. Your own points print as you type them and are not translated.</p>
+<div class="noprint" id="dsc">
  <p class="disc">This analysis is based on the information provided and the assumptions shown. It illustrates your protection position to support planning and is not a guarantee or an offer of any product.</p>
  <p class="disc">Income tax and EPF figures are estimates only, based on the rates and assumptions stated; they are not a tax filing or an EPF statement.</p>
-</section>
+</div>
+<div class="po" id="nxp"></div>
+</div>
 <textarea id="ta"></textarea>
 </main>
 <script>
@@ -346,6 +374,10 @@ const TR={};
 ['Client’s full name (as per NRIC)','Nama penuh pelanggan (seperti dalam MyKad)','客户全名（与身份证一致）'],
 ['Confidential · All amounts in RM','Sulit · Semua jumlah dalam RM','机密 · 所有金额以马币 (RM) 计'],
 ['Prepared by','Disediakan oleh','制作人'],
+['Advice & improvements','Nasihat & penambahbaikan','建议与改进'],
+['What you have done well','Perkara yang telah anda lakukan dengan baik','您做得好的方面'],
+['Your own points (one per line)','Perkara anda sendiri (satu setiap baris)','您自己的要点（每行一项）'],
+['Untick a point to leave it out of the PDF and the Google Sheet. Your own points print as you type them and are not translated.','Nyahtandakan sesuatu perkara untuk mengeluarkannya daripada PDF dan Google Sheet. Perkara anda sendiri dicetak seperti yang ditaip dan tidak diterjemahkan.','取消勾选某项后，该项不会出现在 PDF 和 Google Sheet 中。您自己的要点会按输入内容打印，不会翻译。'],
 ['Name','Nama','姓名'],['Designation','Jawatan','职称'],['Phone','Telefon','电话'],['Email','E-mel','电子邮件'],
 ['This analysis is based on the information provided and the assumptions shown. It illustrates your protection position to support planning and is not a guarantee or an offer of any product.','Analisis ini berdasarkan maklumat yang diberikan dan andaian yang ditunjukkan. Ia menggambarkan kedudukan perlindungan anda bagi menyokong perancangan dan bukan jaminan atau tawaran sebarang produk.','本分析根据所提供的资料及所列假设编制，旨在说明您目前的保障状况以协助规划，并非任何保证或产品要约。'],
 // A
@@ -557,7 +589,7 @@ const xl=(m,z)=>LANG==='ms'?m:LANG==='zh'?z:'';
 const LA=()=>LANG==='ms'?'ms':'zh-Hans';
 const xs=t=>t?`<span class="xd" lang="${LA()}">${t}</span>`:'';
 const lb=e=>LANG==='en'||!X(e)?e:e+' / '+X(e);
-const HOSTS='.eyebrow,.pf,.pb,.disc,.meta>span:last-child,#app summary .tt,#app .ph .tt,#app h3,#app th,#app .f>span,.by .f>span,#app .r>span:first-child,#app td:first-child,#app p.n';
+const HOSTS='.eyebrow,.pf,.pb,.disc,.meta>span:last-child,#app summary .tt,#app .ph .tt,#app h3,#app th,#app .f>span,.by .f>span,#app .r>span:first-child,#app td:first-child,#app p.n,#nx .f>span,#nx>p.n';
 const hostKey=el=>{if(el.matches('.r>span')){const t=[...el.childNodes].find(c=>c.nodeType===3&&c.textContent.trim());return t?t.textContent.trim():''}return el.textContent.replace(/\s+/g,' ').trim()};
 function applyLang(){
  document.querySelectorAll('.x2').forEach(x=>x.remove());
@@ -615,7 +647,7 @@ h+='<div class="kb" id="end">'+sec('H','Estate planning (will / trust)',`<div cl
 const al=[['child','Child dependency age (years)'],['spouse','Years of spouse support'],['par','Years of parent / other support'],['emer','Emergency fund (months of income)'],['lifex','Life cover: multiple of annual income'],['ciy','Critical illness: years of income'],['pay','Accidental: years of income'],['rb','Medical min room & board (RM/day)'],['pre','Medical min pre-hospitalisation (days)'],['post','Medical min post-hospitalisation (days)'],['ann','Medical min annual limit (RM)'],['life','Medical min lifetime limit (RM)'],['plan','Retirement plan-to age (years)'],['rl_ind','Tax relief: individual (RM)'],['rl_epf','Tax relief cap: EPF (RM)'],['rl_life','Tax relief cap: life insurance / takaful (RM)'],['rl_med','Tax relief cap: education & medical insurance (RM)']];
 h+=sec('','Assumptions & benchmarks (editable)',`<div class="g">${al.map(([k,l])=>fld(l,inp('a_'+k,'number'))).join('')}</div><p class="n">Common rules of thumb and placeholders, not regulatory figures.</p>`,0).replace('<span class="no"></span>','').replace('<details class="card"','<details class="card noprint"')+'</div>';
 document.getElementById('app').innerHTML=h;
-document.getElementById('end').append(document.querySelector('.by'));
+document.getElementById('end').append(document.getElementById('byw'));
 document.getElementById('byg').innerHTML=fld('Name',inp('by'))+fld('Designation',inp('byt'),'wide')+fld('Phone',inp('byc','tel','inputmode="tel" autocomplete="tel" placeholder="e.g. 012-345 6789"'))+fld('Email',inp('bye','email','inputmode="email" autocomplete="email" placeholder="name@example.com"'),'wide');
 const today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
 setDates();applyLang();
@@ -758,7 +790,83 @@ function calc(){
   return d<0?{t,h:'Shortfall '+fm(-d,'m'),hx:LANG==='en'?'':xl('Kekurangan ','缺口 ')+fm(-d,'m'),s:'Can sustain '+ys,sx:xl(`Boleh bertahan ${n1} tahun pendapatan`,`可维持 ${n1} 年收入`),c:'gap'}:d>0?{t,h:'Surplus '+fm(d,'m'),hx:LANG==='en'?'':xl('Lebihan ','盈余 ')+fm(d,'m'),s:'Covered '+ys,sx:cv,c:'ok'}:{t,h:'Fully covered',hx:xl('Dilindungi sepenuhnya','已完全保障'),s:'Covered '+ys,sx:cv,c:'ok'}};
  document.getElementById('tiles').innerHTML=[tl('Life / Total Permanent Disability','life'),tl('Critical Illness','ci'),tl('Personal Accident','pa')].map(x=>`<div class="tile"><small>${x.t}${xs(X(x.t))}</small><b class="${x.c}">${x.h}${xs(x.hx)}</b><span class="yr${x.h==='-'?' noprint':''}">${x.s}${xs(x.sx)}</span></div>`).join('');
  markBlank();
+ PT=draftPoints();drawPoints();
 }
+// ---------- below "Prepared by": drafted points the planner can untick, plus points they type ----------
+let PT={a:[],g:[]};
+const SD=[['a','adv','Advice & improvements'],['g','ok','What you have done well']],
+ CVN={life:['life / TPD','hayat / TPD','人寿／TPD'],ci:['critical illness','penyakit kritikal','危疾'],pa:['personal accident','kemalangan diri','个人意外']},
+ MBN=[['rb','Daily room & board (RM/day)'],['pre','Pre-hospitalisation (days)'],['post','Post-hospitalisation (days)'],['ann','Annual limit (RM)'],['lt','Lifetime limit'],...yl.map(([k,l])=>[k,l+' (Y/N)']),['ncb','No claims benefit (Y/N)']],
+ DISC=[...document.querySelectorAll('#dsc .disc')].map(e=>e.firstChild.textContent);
+// Each point compares the client's details with a target already in this form, and is drafted only when those details were entered.
+// No product or fund is named. A point's key changes with its meaning, so an untick never hides a different message
+function draftPoints(){
+ const a=[],g=[],add=(L,k,t,m,z)=>L.push({k,t,x:xl(m,z)}),M=v=>`<b>${fm(v,'m')}</b>`,up=v=>typeof v==='number'&&Math.round(v)>0,
+  inc=n('inc'),met=k=>typeof O['cd_'+k]==='number'&&O['cd_'+k]>=0,part=[];
+ // cover (E)
+ for(const k in CVN){const [e,m,z]=CVN[k],x=O['pt_'+k],d=O['cd_'+k],nd=O['cn_'+k];
+  if(met(k)){add(g,k,`Your ${e} cover of ${M(x)} meets your target of ${M(nd)}.`,`Perlindungan ${m} anda sebanyak ${M(x)} mencapai sasaran ${M(nd)}.`,`您的${z}保障 ${M(x)} 已达到目标 ${M(nd)}。`);continue}
+  if(typeof d==='number')add(a,k,`Your ${e} cover is ${M(-d)} below your target of ${M(nd)}. Review how to close this gap.`,`Perlindungan ${m} anda kurang ${M(-d)} daripada sasaran ${M(nd)}. Semak cara untuk menutup jurang ini.`,`您的${z}保障比目标 ${M(nd)} 少 ${M(-d)}。请检视如何填补这个缺口。`);
+  if(up(x))part.push([CVN[k],x])}
+ if(part.length){const l=(i,s)=>part.map(([c,x])=>c[i]+' '+M(x)).join(s);
+  add(g,'part',`You already have this cover in place: ${l(0,'; ')}.`,`Anda sudah mempunyai perlindungan ini: ${l(1,'; ')}.`,`您已有以下保障：${l(2,'；')}。`)}
+ // medical (F)
+ const st=MBN.filter(([k])=>O['s_'+k]),gp=st.filter(([k])=>O['s_'+k]==='GAP'),c=gp.length,yes=st.length-c,an=O.s_ann==='OK'&&up(n('m_ann'))&&up(A('ann')),
+  nm=(l,i)=>(i?TR[l][i-1]:l).replace(/\s*[(（][^()（）]*[)）]$/,''),gl=(i,s)=>gp.map(([,l])=>nm(l,i)).join(s);
+ if(c)add(a,'med',`<b>${c}</b> medical benefit${c===1?' is':'s are'} not included or ${c===1?'is':'are'} below the suggested minimum: ${gl(0,'; ')}. Check whether your medical cover should be improved.`,`<b>${c}</b> faedah perubatan tidak disertakan atau di bawah minimum yang dicadangkan: ${gl(1,'; ')}. Semak sama ada perlindungan perubatan anda perlu ditambah baik.`,`有 <b>${c}</b> 项医疗福利未包含或低于建议最低保障：${gl(2,'；')}。请检视是否需要提升医疗保障。`);
+ else if(O.annual>0&&!st.length&&!Object.keys(S).some(k=>k.startsWith('m_')&&S[k]&&S[k]!=='Key in amount'))add(a,'nomed','No medical plan details are listed. Check that you have medical cover in place.','Tiada butiran pelan perubatan disenaraikan. Pastikan anda mempunyai perlindungan perubatan.','未列出医疗计划资料。请确认您已有医疗保障。');
+ if(st.length>2&&yes*2>=st.length)add(g,'med',`Your medical plan meets the suggested level for <b>${yes} of ${st.length}</b> benefits checked${an?`, including its annual limit of ${M(n('m_ann'))}`:''}.`,`Pelan perubatan anda mencapai tahap yang dicadangkan bagi <b>${yes} daripada ${st.length}</b> faedah yang disemak${an?`, termasuk had tahunan sebanyak ${M(n('m_ann'))}`:''}.`,`在已检查的 <b>${st.length}</b> 项医疗福利中，您的计划有 <b>${yes}</b> 项达到建议水平${an?`，包括年度限额 ${M(n('m_ann'))}`:''}。`);
+ else if(an)add(g,'med',`Your medical plan’s annual limit of ${M(n('m_ann'))} meets the suggested minimum of ${M(A('ann'))}.`,`Had tahunan pelan perubatan anda sebanyak ${M(n('m_ann'))} mencapai minimum yang dicadangkan sebanyak ${M(A('ann'))}.`,`您的医疗计划年度限额 ${M(n('m_ann'))} 已达到建议最低保障 ${M(A('ann'))}。`);
+ // cash flow and savings (C)
+ if(inc>0){const b=O.cf_bal,sm=O.sm,p=Math.round(sm/inc*100),em=O.emer,mo=A('emer');
+  if(up(-b))add(a,'cash',`Your savings, insurance premiums, commitments and expenses together exceed your income by ${M(-b)} a month. Review your budget before taking on new commitments.`,`Jumlah simpanan, premium insurans, komitmen dan perbelanjaan anda melebihi pendapatan sebanyak ${M(-b)} sebulan. Semak bajet anda sebelum menambah komitmen baharu.`,`您的每月储蓄、保险保费、承担及开销合计超出收入 ${M(-b)}。在增加新的承担之前，请先检视您的预算。`);
+  else if(up(b)&&n('mo6')>0)add(g,'cash',`Your monthly income covers your savings, insurance premiums, commitments and expenses, with ${M(b)} left over.`,`Pendapatan bulanan anda mencukupi untuk simpanan, premium insurans, komitmen dan perbelanjaan, dengan baki ${M(b)}.`,`您的月收入足以应付储蓄、保险保费、承担及开销，并有 ${M(b)} 的结余。`);
+  if(up(sm)){if(sm<=inc)add(g,'save',`You set aside ${M(sm)} a month for savings and investments${p?` (<b>${p}%</b> of your monthly income)`:''}.`,`Anda memperuntukkan ${M(sm)} sebulan untuk simpanan dan pelaburan${p?` (<b>${p}%</b> daripada pendapatan bulanan anda)`:''}.`,`您每月拨出 ${M(sm)} 用于储蓄和投资${p?`（占月收入的 <b>${p}%</b>）`:''}。`)}
+  else if(up(O.st))add(a,'save','No regular monthly savings are listed. Consider setting aside a fixed amount each month.','Tiada simpanan bulanan tetap disenaraikan. Pertimbangkan untuk memperuntukkan jumlah tetap setiap bulan.','未列出固定的每月储蓄。可考虑每月拨出固定金额作为储蓄。');
+  if(up(em)&&up(O.st)){if(up(em-O.st))add(a,'emer',`Your savings and investments of ${M(O.st)} are ${M(em-O.st)} below the emergency fund target of ${M(em)} (${mo} month${mo===1?'':'s'} of income). Build this up over time.`,`Simpanan dan pelaburan anda sebanyak ${M(O.st)} adalah ${M(em-O.st)} kurang daripada sasaran dana kecemasan ${M(em)} (${mo} bulan pendapatan). Tambahkannya secara beransur-ansur.`,`您的储蓄和投资 ${M(O.st)} 比应急基金目标 ${M(em)}（${mo} 个月收入）少 ${M(em-O.st)}。可逐步增加。`);
+   else add(g,'emer',`Your savings and investments of ${M(O.st)} meet the emergency fund target of ${M(em)} (${mo} month${mo===1?'':'s'} of income).`,`Simpanan dan pelaburan anda sebanyak ${M(O.st)} mencapai sasaran dana kecemasan ${M(em)} (${mo} bulan pendapatan).`,`您的储蓄和投资 ${M(O.st)} 已达到应急基金目标 ${M(em)}（${mo} 个月收入）。`)}}
+ // home loan: the life target already includes a loan without MRTA / MLTA, so there is no advice once that target is met
+ const hl=n('o0');
+ if(up(hl)&&S.mrta==='Y')add(g,'mrta',`Your home loan of ${M(hl)} is covered by MRTA/MRTT or MLTA/MLTT.`,`Pinjaman rumah anda sebanyak ${M(hl)} dilindungi oleh MRTA/MRTT atau MLTA/MLTT.`,`您的房屋贷款 ${M(hl)} 已有 MRTA/MRTT 或 MLTA/MLTT 保障。`);
+ else if(up(hl)&&S.mrta==='N'&&!met('life'))add(a,'mrta',`Your home loan of ${M(hl)} is not covered by MRTA/MRTT or MLTA/MLTT. Check that your life cover is enough to repay it.`,`Pinjaman rumah anda sebanyak ${M(hl)} tidak dilindungi oleh MRTA/MRTT atau MLTA/MLTT. Pastikan perlindungan hayat anda mencukupi untuk melunaskannya.`,`您的房屋贷款 ${M(hl)} 没有 MRTA/MRTT 或 MLTA/MLTT 保障。请确认您的人寿保障足以偿还这笔贷款。`);
+ // retirement (G): the highest listed spending level that is fully funded, and the gap for the next one up
+ if(up(O.epf_fv)&&O.age!==''&&O.y2>0){const end=Math.round(Math.max(n('ret_age'),O.age)+O.y2),lv=[...Array(10).keys()].map(i=>({v:n('rs'+i),s:O['rs_'+i],d:O['rg'+i]})).filter(x=>x.v>0),
+   best=Math.max(0,...lv.filter(x=>x.s==='OK').map(x=>x.v)),nx=lv.filter(x=>x.s==='GAP'&&x.v>best&&up(x.d)).sort((x,y)=>x.v-y.v)[0];
+  if(best)add(g,'ret',`Your projected EPF savings of ${M(O.epf_fv)} can support ${M(best)} a month in retirement (today’s RM) until age ${end}.`,`Unjuran simpanan KWSP anda sebanyak ${M(O.epf_fv)} dapat menampung ${M(best)} sebulan semasa bersara (RM hari ini) hingga umur ${end}.`,`您预计的公积金 (EPF) 储蓄 ${M(O.epf_fv)} 可支持退休后每月 ${M(best)}（今日 RM）的开销，直至 ${end} 岁。`);
+  if(nx)add(a,'ret',`To spend ${M(nx.v)} a month in retirement (today’s RM) until age ${end}, you would need ${M(nx.d)} at retirement on top of your projected EPF savings. Review your retirement savings.`,`Untuk berbelanja ${M(nx.v)} sebulan semasa bersara (RM hari ini) hingga umur ${end}, anda memerlukan ${M(nx.d)} semasa bersara sebagai tambahan kepada unjuran simpanan KWSP anda. Semak simpanan persaraan anda.`,`若退休后每月开销为 ${M(nx.v)}（今日 RM）直至 ${end} 岁，除预计的公积金 (EPF) 储蓄外，您在退休时还需要 ${M(nx.d)}。请检视您的退休储蓄。`)}
+ // will and trust (H)
+ const w=S.will,t=S.trust;
+ if(w==='N'&&t==='N')add(a,'es_b','You do not have a will or trust. Consider putting these in place.','Anda belum mempunyai wasiat atau amanah. Pertimbangkan untuk menyediakannya.','您尚未设立遗嘱或信托。可考虑作出安排。');
+ else if(w==='N')add(a,'es_w','You do not have a will. Consider making one.','Anda belum mempunyai wasiat. Pertimbangkan untuk membuatnya.','您尚未立遗嘱。可考虑订立遗嘱。');
+ else if(t==='N')add(a,'es_t','You do not have a trust. Consider whether your family needs one.','Anda belum mempunyai amanah. Pertimbangkan sama ada keluarga anda memerlukannya.','您尚未设立信托。可考虑家人是否需要信托。');
+ if(w==='Y'&&t==='Y')add(g,'es_b','You have a will and a trust in place.','Anda telah menyediakan wasiat dan amanah.','您已设立遗嘱和信托。');
+ else if(w==='Y')add(g,'es_w','You have a will in place.','Anda telah menyediakan wasiat.','您已立遗嘱。');
+ else if(t==='Y')add(g,'es_t','You have a trust in place.','Anda telah menyediakan amanah.','您已设立信托。');
+ return {a,g}}
+const picked=k=>PT[k].filter(p=>S['hx_'+k+'_'+p.k]!=='1'),
+ ownL=k=>String(S['own_'+k]||'').split('\n').map(x=>x.trim().replace(/^(?:[•●▪]\s*|[-–*](?:\s+|$))/,'')).filter(Boolean);
+// The lists on screen are only rebuilt when their text changes, so ticking or typing never loses its place. The printed copy is always rebuilt
+function drawPoints(){
+ const x2=t=>X(t)?`<span class="x2" lang="${LA()}">${X(t)}</span>`:'',out=[],ht=[],st=[],bi=LANG!=='en',
+  // about how tall a printed point is, in px (a page on the iPad is about 880 px tall)
+  ln=(s,w)=>Math.ceil(s.replace(/<[^>]+>/g,'').length/w),tall=(t,x)=>bi?9+13.5*ln(t,110)+(x?LANG==='zh'?12*ln(x,64):11*ln(x,118):0):9+16*ln(t,92);
+ SD.forEach(([k,c,t])=>{
+  const el=document.getElementById('pl_'+k),html=PT[k].map(p=>`<label class="pt ${c}"><input type="checkbox" data-pt="${k}_${p.k}"><span>${p.t}${xs(p.x)}</span></label>`).join('')||`<p class="n">Suggested points appear here once the client’s details are filled in.${xs(xl('Cadangan perkara akan dipaparkan di sini selepas butiran pelanggan diisi.','填写客户资料后，建议要点会显示在此处。'))}</p>`;
+  if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html}
+  el.querySelectorAll('[data-pt]').forEach(b=>{b.checked=S['hx_'+b.dataset.pt]!=='1';b.parentNode.classList.toggle('off',!b.checked)});
+  [...picked(k),...ownL(k).map(x=>({t:esc(x),x:''}))].forEach((p,i)=>{st.push(!i);ht.push(tall(p.t,p.x)+(i?0:28));out.push((i?'':`<h3>${t}${x2(t)}</h3>`)+`<div class="pt ${c}">${p.t}${xs(p.x)}</div>`)})});
+ const dc=DISC.map(t=>`<p class="disc">${t}${x2(t)}</p>`).join('');
+ // So the last page never holds just a line or two, the last block takes in points until it is about 240 px tall, or up to 340 px
+ // if that lets it start at a heading. A list too short for that joins "Prepared by", and if that is still short, Part H as well
+ let i=out.length-1,h=(bi?90:60)+(ht[i]||0);
+ while(i>0&&(h<240||(!st[i]&&h+ht[i-1]<=340)))h+=ht[--i];
+ const P=document.getElementById('nxp'),few=out.length>0&&h<240;
+ P.innerHTML=out.length?[...out.slice(0,i),out.slice(i).join('')+dc].map(x=>`<div class="kb">${x}</div>`).join(''):'';
+ document.getElementById(few?'byw':'nx').append(P);
+ document.getElementById('end').classList.toggle('sp',few&&h>=140);
+ document.getElementById('byd').innerHTML=out.length?'':dc;
+}
+document.getElementById('nx').addEventListener('change',ev=>{const p=ev.target.dataset.pt;if(!p)return;S['hx_'+p]=ev.target.checked?'':'1';save();drawPoints()});
 // Rows, lines and fields with a label but no value get class "nil". Only the print styles hide it, so the screen never changes
 function markBlank(){
  const nil=(el,on)=>el.classList.toggle('nil',on),all=(q,el=document)=>[...el.querySelectorAll(q)],nocv=S.cv_off==='1';
@@ -788,8 +896,8 @@ function prep(){
 }
 window.addEventListener('beforeprint',()=>{prep();const d=[...document.querySelectorAll('details')];was=d.map(x=>x.open);d.forEach(x=>x.open=true);document.body.classList.toggle('hn',document.getElementById('hn').checked);tie()});
 // When Part H is blank it does not print, so while printing "Prepared by" joins the last retirement card instead of risking a page of its own
-function tie(){untie();if(!document.querySelector('#sH.nil'))return;const k=[...document.querySelectorAll('#sG .kp:not(.noprint)')].pop(),w=document.createElement('div');w.className='kb tie';k.before(w);w.append(k,document.querySelector('.by'))}
-function untie(){const w=document.querySelector('.tie');if(w){document.getElementById('end').append(w.querySelector('.by'));w.replaceWith(...w.childNodes)}}
+function tie(){untie();if(!document.querySelector('#sH.nil')||document.querySelector('#end.sp'))return;const k=[...document.querySelectorAll('#sG .kp:not(.noprint)')].pop(),w=document.createElement('div');w.className='kb tie';k.before(w);w.append(k,document.getElementById('byw'))}
+function untie(){const w=document.querySelector('.tie');if(w){document.getElementById('end').append(w.querySelector('#byw'));w.replaceWith(...w.childNodes)}}
 window.addEventListener('afterprint',()=>{untie();[...document.querySelectorAll('details')].forEach((x,i)=>x.open=was[i])});
 document.getElementById('pdf').onclick=()=>{try{prep();window.print()}catch(e){}};
 document.getElementById('cp').onclick=()=>{
@@ -871,6 +979,7 @@ function sheetRows(incNric){
  for(let i=0;i<10;i++)if(O['ra'+i]!=='')add('row',[n('rs'+i),O['ra'+i],O['rc'+i],O['rg'+i],O['rs_'+i],v(O['rf'+i])],[0,1,2,3],[5]);
  add('blank',[]);add('sec',['H. ESTATE PLANNING (WILL / TRUST)']);
  add('row',['Will done?',S.will||'',O.s_will||'']);add('row',['Will: year made / drawn up by',S.will_d||'']);add('row',['Trust done?',S.trust||'',O.s_trust||'']);add('row',['Trust: type / year / trustee',S.trust_d||'']);add('tot',['Estate planning summary',O.es||'']);
+ SD.forEach(([k,,t])=>{const L=[...picked(k).map(p=>p.t.replace(/<[^>]+>/g,'')),...ownL(k)];if(L.length){add('blank',[]);add('sec',[t.toUpperCase()]);L.forEach(x=>add('row',['• '+x]))}});
  add('blank',[]);add('note',['This analysis is based on the information provided and the assumptions shown. It illustrates the protection position to support planning and is not a guarantee or an offer of any product.']);add('note',['Income tax and EPF figures are estimates only, based on the rates and assumptions stated; they are not a tax filing or an EPF statement.']);
  return R}
 gv('gt').onclick=async()=>{
