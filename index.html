@@ -108,6 +108,12 @@ small{color:var(--mut)}
 .pt.ok{background:var(--okb);border-color:var(--ok)}
 .pt input{width:20px;height:20px;flex:none;padding:0;margin:0}
 .pt.off>span{opacity:.5}
+.r.w{flex-wrap:wrap;row-gap:0}
+.r.w>span:first-child{flex:1 1 0;min-width:0}
+.why{flex:0 0 100%;order:3;display:block;font-size:12.5px;font-weight:400;line-height:1.4;color:var(--mut);margin-top:2px}
+.why b{color:var(--fg)}
+.why .xd{font-size:12px;margin-top:1px}
+.why:empty,.msg:empty{display:none}
 .pv,.ph,.po{display:none}
 .x2,.xd{display:block;font:400 .84em/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:0;color:var(--mut)}
 th .x2{font-size:10px;color:#c9d3e6}
@@ -265,6 +271,10 @@ textarea{width:100%;height:110px;margin-top:8px;font:13px monospace;background:v
  body.bi .pt{font-size:10px;padding:2.5px 9px;margin:0 0 3px}
  body.bi .pt .xd{font-size:9.5px}
  body.bi .pt .xd[lang=zh-Hans]{font-size:10.5px}
+ .why{font-size:10.5px;line-height:1.3;margin-top:0}
+ body.bi .why{font-size:9.5px}
+ body.bi .why .xd{font-size:8.5px;margin-top:0}
+ body.bi .why .xd[lang=zh-Hans]{font-size:9.5px}
 }
 </style>
 </head>
@@ -453,6 +463,17 @@ const TR={};
 ['Emergency fund','Dana kecemasan','应急基金'],
 ['Income replacement for dependants','Penggantian pendapatan untuk tanggungan','受抚养人收入替代'],
 ['Less: savings & investments to offset (from C.1)','Tolak: simpanan & pelaburan sebagai imbangan (daripada C.1)','减：可抵销的储蓄及投资（来自 C.1）'],
+['Income for your dependants and total need','Pendapatan untuk tanggungan dan jumlah keperluan','受抚养人收入与总需求'],
+['Your life cover target and top-up','Sasaran perlindungan hayat dan tambahan anda','您的人寿保障目标与加保'],
+['Less: existing life / TPD cover (from C.1)','Tolak: perlindungan hayat / TPD sedia ada (daripada C.1)','减：现有人寿／TPD 保障（来自 C.1）'],
+['Top-up needed','Tambahan diperlukan','需加保金额'],
+['Critical illness: need and top-up','Penyakit kritikal: keperluan dan tambahan','危疾：需求与加保'],
+['Income replacement while you recover','Penggantian pendapatan semasa pemulihan','康复期间的收入替代'],
+['Critical illness need','Keperluan penyakit kritikal','危疾需求'],
+['Less: existing critical illness cover (from C.1)','Tolak: perlindungan penyakit kritikal sedia ada (daripada C.1)','减：现有危疾保障（来自 C.1）'],
+['Personal accident: need and top-up','Kemalangan diri: keperluan dan tambahan','个人意外：需求与加保'],
+['Income replacement if you cannot work','Penggantian pendapatan jika anda tidak dapat bekerja','无法工作时的收入替代'],
+['Less: existing personal accident cover (from C.1)','Tolak: perlindungan kemalangan diri sedia ada (daripada C.1)','减：现有个人意外保障（来自 C.1）'],
 ['Needs-based life requirement','Keperluan hayat berasaskan keperluan','按需求计算的人寿保额'],
 ['Rule-of-thumb requirement (income × multiple)','Keperluan kaedah praktikal (pendapatan × gandaan)','经验法则保额（收入 × 倍数）'],
 ['Life target used (higher of the two)','Sasaran hayat digunakan (yang lebih tinggi antara dua)','采用的人寿目标（两者取较高者）'],
@@ -621,13 +642,18 @@ const dn=['Home loan (mortgage)','Car loan','Personal / education loan (e.g. PTP
 let c2='';dn.forEach((x,i)=>c2+=i===6?`<tr><td>${x}</td><td></td><td>${inp('mo6','number')}</td><td></td><td></td></tr>`:`<tr><td>${x}</td><td>${inp('o'+i,'number')}</td><td>${inp('mo'+i,'number')}</td><td>${inp('yr'+i,'number')}</td><td>${i?'':yn('mrta')}</td></tr>`);
 h+=sec('C','Financial position',[`<h3>C.1 Savings, investments & insurance premiums</h3><div class="t"><table><tr><th>Item</th><th>Monthly (RM)</th><th>Total to date (RM)</th></tr>${c1}</table></div>`,`<h3>Insurance premiums</h3><div class="noprint cvsw"><label class="chk"><input type="checkbox" id="cvt" checked> Show cash value column</label></div><div class="t"><table class="pol"><tr><th>Item</th><th>Monthly premium (RM)</th><th>Life / TPD cover (RM)</th><th>Critical illness cover (RM)</th><th>Accidental cover (RM)</th><th>Cash value (RM)</th></tr>${c1b}</table></div>${rw('Yearly premium (monthly × 12)','annprem')}`,`<h3>C.2 Debts & commitments</h3><div class="t"><table class="dbt"><tr><th>Item</th><th>Outstanding (RM)</th><th>Monthly (RM)</th><th>Remaining years</th><th>Home loan covered by MRTA/MRTT or MLTA/MLTT?</th></tr>${c2}</table></div><p class="n po none">No debts or commitments listed.</p>`,`<h3 class="po">Net debts to be protected</h3>${rw('Total debts (outstanding)','td','m','t')}${rw('Total monthly commitments & expenses','tm','m','b t')}${rw('Less: home loan covered by MRTA/MRTT / MLTA/MLTT (auto)','cov')}${ri('Less: other debt covered (credit-linked cover, etc.)','oc')}${rw('Net debts to be protected','net','m','b t')}`,`<h3>Monthly cash-flow analysis</h3>${rw('Monthly gross income','cf_inc')}${rw('Less: monthly savings & investments (C.1)','cf_sav')}${rw('Less: monthly insurance premiums (C.1)','cf_prem')}${rw('Less: monthly debts, commitments & expenses (C.2)','cf_debt')}${rw('Balance after savings, premiums & debts','cf_bal','m','b t')}<div id="bar" data-dyn></div>`]);
 // D
-h+=sec('D','Life (death / TPD) needs analysis',`${rw('Net debts (from C.2)','net2')}${ri('Final expenses / estate admin','fin')}${ri('Children’s education fund','edu')}<div class="r"><span data-dyn>Emergency fund <small data-o="emx" data-f="s"></small><span class="xd" id="emxx"></span></span>${out('emer')}</div>
-<div class="r b t"><span>Income replacement for dependants</span>${out('irep')}</div><div id="deplist" data-dyn></div><p class="n" id="depex" data-dyn></p>
-${rw('Less: savings & investments to offset (from C.1)','sv')}${rw('Needs-based life requirement','nb','m','b t')}${rw('Rule-of-thumb requirement (income × multiple)','xr')}${rw('Life target used (higher of the two)','tg','m','b t')}`);
+// wy() adds a line under a row saying why the amount is needed; why() fills it in, and it stays empty while the amount is zero
+const wy=(h,k)=>h.replace('class="r','class="r w').replace(/<\/div>$/,`<small class="why" data-why="${k}"></small></div>`);
+h+=sec('D','Life (death / TPD) needs analysis',[`${wy(rw('Net debts (from C.2)','net2'),'net')}${wy(ri('Final expenses / estate admin','fin'),'fin')}${wy(ri('Children’s education fund','edu'),'edu')}<div class="r w"><span data-dyn>Emergency fund <small data-o="emx" data-f="s"></small><span class="xd" id="emxx"></span></span>${out('emer')}<small class="why" data-why="emer"></small></div>`,
+`<h3>Income for your dependants and total need</h3><div class="r b t w"><span>Income replacement for dependants</span>${out('irep')}<small class="why" data-why="irep"></small></div><div id="deplist" data-dyn></div><p class="n" id="depex" data-dyn></p>
+${wy(rw('Less: savings & investments to offset (from C.1)','sv'),'sv')}${rw('Needs-based life requirement','nb','m','b t')}`,
+`<h3>Your life cover target and top-up</h3>${wy(rw('Rule-of-thumb requirement (income × multiple)','xr'),'xr')}${rw('Life target used (higher of the two)','tg','m','b t')}${rw('Less: existing life / TPD cover (from C.1)','xc_life')}${rw('Top-up needed','tu_life','m','b t')}<div class="msg" id="tum_life"></div>`]);
 // E
 const cv=[['life','Life / Total Permanent Disability'],['ci','Critical Illness'],['pa','Personal Accident']];
 let e='';cv.forEach(([k,l])=>e+=`<tr><td>${l}</td><td>${out('pt_'+k)}</td><td>${out('cn_'+k)}</td><td>${out('cd_'+k,'sa')}</td><td>${out('cd_'+k,'sf')}</td><td>${out('cy_'+k,'y')}</td></tr>`);
-h+=sec('E','Existing coverage vs need',[`<div class="t"><table class="cvr"><tr><th>Cover</th><th>Existing sum assured (RM)</th><th>Needed (RM)</th><th>Shortfall / surplus (RM)</th><th>Status</th><th>Years of income covered</th></tr>${e}</table></div><p class="n">Existing sum assured is the total of the Life, Critical illness and Accidental cover entered for each policy in C.1 (Insurance premiums).</p>${rw('Cash value of policies (from C.1), for reference','pt_sv','m','cvm')}${rw('Total annual premium, all policies (from C.1)','annprem','m','t')}${rw('Premium as % of annual income','pp','p')}`,`<div class="kb" id="el"><h3>Protection lifeline</h3><div id="ec0" data-dyn></div></div>`,`<div class="kb" id="ec1" data-dyn></div>`,`<div class="kb" id="ec2" data-dyn></div>`]);
+h+=sec('E','Existing coverage vs need',[`<div class="t"><table class="cvr"><tr><th>Cover</th><th>Existing sum assured (RM)</th><th>Needed (RM)</th><th>Shortfall / surplus (RM)</th><th>Status</th><th>Years of income covered</th></tr>${e}</table></div><p class="n">Existing sum assured is the total of the Life, Critical illness and Accidental cover entered for each policy in C.1 (Insurance premiums).</p>${rw('Cash value of policies (from C.1), for reference','pt_sv','m','cvm')}${rw('Total annual premium, all policies (from C.1)','annprem','m','t')}${rw('Premium as % of annual income','pp','p')}`,
+`<h3 id="cih">Critical illness: need and top-up</h3>${wy(rw('Income replacement while you recover','ci_inc'),'ci_inc')}${wy(rw('Net debts (from C.2)','net2'),'ci_net')}${rw('Critical illness need','cn_ci','m','b t')}${rw('Less: existing critical illness cover (from C.1)','xc_ci')}${rw('Top-up needed','tu_ci','m','b t')}<div class="msg" id="tum_ci"></div>`,
+`<h3 id="pah">Personal accident: need and top-up</h3>${wy(rw('Income replacement if you cannot work','cn_pa'),'pa_inc')}${rw('Less: existing personal accident cover (from C.1)','xc_pa')}${rw('Top-up needed','tu_pa','m','b t')}<div class="msg" id="tum_pa"></div>`,`<div class="kb" id="el"><h3>Protection lifeline</h3><div id="ec0" data-dyn></div></div>`,`<div class="kb" id="ec1" data-dyn></div>`,`<div class="kb" id="ec2" data-dyn></div>`]);
 // F
 const mr=[['Daily room & board (RM/day)','m_rb','rb','m'],['Pre-hospitalisation (days)','m_pre','pre','s'],['Post-hospitalisation (days)','m_post','post','s'],['Annual limit (RM)','m_ann','ann','m']];
 let m='';mr.forEach(([l,k,a,f])=>m+=`<tr><td>${l}</td><td>${inp(k,'number')}</td><td>${out('mn_'+a,f)}</td><td>${out('s_'+k.slice(2),'s')}</td></tr>`);
@@ -678,8 +704,8 @@ const MS={life:{t:'Life / Total Permanent Disability',s:'If you were no longer a
  g:(c,d,g)=>`If you were no longer around, your loved ones could only sustain up to <b>${c.toFixed(1)} years</b> of your income, against a protection need of <b>${d.toFixed(1)} years</b>: a shortfall of <b>${fm(g,'m')}</b>. <b>What this could mean:</b> your family may struggle to settle the home loan and other debts, keep the children’s education on track and maintain their current lifestyle, and may have to use up savings or sell assets to cope.`,
  o:(x,c,d)=>`Excellent! Your life cover of <b>${fm(x,'m')}</b> meets your protection need${d>0?`, with a surplus of <b>${fm(d,'m')}</b>`:''}. Your loved ones would stay financially secure for up to <b>${c.toFixed(1)} years</b> of income even if you were no longer around. ${d>0?'You are ahead of the recommended level, which shows how seriously you take your family’s security. ':''}Well done on putting your family first.`},
  ci:{t:'Critical Illness',s:'If you lose the ability to work through a critical illness',
- g:(c,d,g)=>`If a critical illness left you unable to work, your family could only sustain up to <b>${c.toFixed(1)} years</b> of your income, against a recommended <b>${d.toFixed(1)} years</b>: a shortfall of <b>${fm(g,'m')}</b>. <b>What this could mean:</b> your income may stop while treatment costs, loan instalments and household bills carry on, so your family may have to use up savings or EPF, or take on debt, just to keep going.`,
- o:(x,c,d)=>`Well done! Your critical illness cover of <b>${fm(x,'m')}</b> meets the recommended ${A('ciy')} years of income${d>0?`, with a surplus of <b>${fm(d,'m')}</b>`:''}. If illness kept you from working, your family would be protected for up to <b>${c.toFixed(1)} years</b>. ${d>0?'Staying ahead of the recommended level is a truly thoughtful safeguard for your loved ones.':'A thoughtful safeguard for your loved ones.'}`},
+ g:(c,d,g)=>`If a critical illness left you unable to work, your family could only sustain up to <b>${c.toFixed(1)} years</b> of your income, against a recommended <b>${d.toFixed(1)} years</b>${O.net>0?` (${A('ciy')} years of income plus your net debts of <b>${fm(O.net,'m')}</b>)`:''}: a shortfall of <b>${fm(g,'m')}</b>. <b>What this could mean:</b> your income may stop while treatment costs, loan instalments and household bills carry on, so your family may have to use up savings or EPF, or take on debt, just to keep going.`,
+ o:(x,c,d)=>`Well done! Your critical illness cover of <b>${fm(x,'m')}</b> meets the recommended ${A('ciy')} years of income${O.net>0?' plus your net debts':''}${d>0?`, with a surplus of <b>${fm(d,'m')}</b>`:''}. If illness kept you from working, your family would be protected for up to <b>${c.toFixed(1)} years</b>. ${d>0?'Staying ahead of the recommended level is a truly thoughtful safeguard for your loved ones.':'A thoughtful safeguard for your loved ones.'}`},
  pa:{t:'Personal Accident',s:'If an accident leaves you unable to work',
  g:(c,d,g)=>`If an accident left you unable to work or earn, your family could only sustain up to <b>${c.toFixed(1)} years</b> of your income, against a recommended <b>${d.toFixed(1)} years</b>: a shortfall of <b>${fm(g,'m')}</b>. <b>What this could mean:</b> your income may stop or fall sharply while medical, rehabilitation and daily living costs continue, so your family may have to use up savings, sell assets or borrow to cope.`,
  o:(x,c,d)=>`Great job! Your accidental cover of <b>${fm(x,'m')}</b> meets the recommended ${A('pay')} years of income${d>0?`, with a surplus of <b>${fm(d,'m')}</b>`:''}, protecting your family for up to <b>${c.toFixed(1)} years</b> if an accident stopped you from earning. ${d>0?'Being ahead of the recommended level shows real care for your family. ':''}Well protected.`}};
@@ -689,10 +715,10 @@ MS.life.x={
  o:(x,c,d)=>xl(`Cemerlang! Perlindungan hayat anda sebanyak <b>${fm(x,'m')}</b> memenuhi keperluan perlindungan anda${d>0?`, dengan lebihan <b>${fm(d,'m')}</b>`:''}. Orang tersayang anda akan kekal selamat dari segi kewangan sehingga <b>${c.toFixed(1)} tahun</b> pendapatan walaupun anda tiada lagi. ${d>0?'Anda mendahului tahap yang disyorkan, yang menunjukkan betapa anda mengutamakan keselamatan keluarga anda. ':''}Syabas kerana mengutamakan keluarga anda.`,
   `太棒了！您的人寿保障 <b>${fm(x,'m')}</b> 已达到所需保障${d>0?`，并有 <b>${fm(d,'m')}</b> 的盈余`:''}。即使您不在了，家人仍可获得长达 <b>${c.toFixed(1)} 年</b>收入的经济保障。${d>0?'您的保障高于建议水平，足见您对家人安稳的重视。':''}为把家人放在第一位而点赞。`)};
 MS.ci.x={
- g:(c,d,g)=>xl(`Jika penyakit kritikal menyebabkan anda tidak dapat bekerja, keluarga anda hanya dapat bertahan sehingga <b>${c.toFixed(1)} tahun</b> pendapatan anda, berbanding <b>${d.toFixed(1)} tahun</b> yang disyorkan: kekurangan sebanyak <b>${fm(g,'m')}</b>. <b>Apa maknanya:</b> pendapatan anda mungkin terhenti sementara kos rawatan, ansuran pinjaman dan bil rumah terus berjalan, jadi keluarga anda mungkin terpaksa menggunakan simpanan atau KWSP, atau berhutang, sekadar untuk meneruskan hidup.`,
-  `如果重大疾病导致您无法工作，您的家人只能依靠您的收入维持 <b>${c.toFixed(1)} 年</b>，而建议保障为 <b>${d.toFixed(1)} 年</b>：缺口 <b>${fm(g,'m')}</b>。<b>这可能意味着：</b>您的收入可能中断，但治疗费用、贷款分期及家庭开销仍要继续，家人可能不得不动用储蓄或公积金 (EPF)，甚至借贷才能维持生活。`),
- o:(x,c,d)=>xl(`Syabas! Perlindungan penyakit kritikal anda sebanyak <b>${fm(x,'m')}</b> memenuhi ${A('ciy')} tahun pendapatan yang disyorkan${d>0?`, dengan lebihan <b>${fm(d,'m')}</b>`:''}. Jika penyakit menghalang anda bekerja, keluarga anda akan dilindungi sehingga <b>${c.toFixed(1)} tahun</b>. ${d>0?'Mendahului tahap yang disyorkan ialah perlindungan yang amat prihatin untuk orang tersayang anda.':'Perlindungan yang prihatin untuk orang tersayang anda.'}`,
-  `做得好！您的危疾保障 <b>${fm(x,'m')}</b> 已达到建议的 ${A('ciy')} 年收入${d>0?`，并有 <b>${fm(d,'m')}</b> 的盈余`:''}。如果疾病使您无法工作，您的家人可获得长达 <b>${c.toFixed(1)} 年</b>的保障。${d>0?'保障高于建议水平，是对家人非常周到的安排。':'这是对家人周到的守护。'}`)};
+ g:(c,d,g)=>xl(`Jika penyakit kritikal menyebabkan anda tidak dapat bekerja, keluarga anda hanya dapat bertahan sehingga <b>${c.toFixed(1)} tahun</b> pendapatan anda, berbanding <b>${d.toFixed(1)} tahun</b> yang disyorkan${O.net>0?` (${A('ciy')} tahun pendapatan ditambah hutang bersih anda sebanyak <b>${fm(O.net,'m')}</b>)`:''}: kekurangan sebanyak <b>${fm(g,'m')}</b>. <b>Apa maknanya:</b> pendapatan anda mungkin terhenti sementara kos rawatan, ansuran pinjaman dan bil rumah terus berjalan, jadi keluarga anda mungkin terpaksa menggunakan simpanan atau KWSP, atau berhutang, sekadar untuk meneruskan hidup.`,
+  `如果重大疾病导致您无法工作，您的家人只能依靠您的收入维持 <b>${c.toFixed(1)} 年</b>，而建议保障为 <b>${d.toFixed(1)} 年</b>${O.net>0?`（${A('ciy')} 年收入加上净债务 <b>${fm(O.net,'m')}</b>）`:''}：缺口 <b>${fm(g,'m')}</b>。<b>这可能意味着：</b>您的收入可能中断，但治疗费用、贷款分期及家庭开销仍要继续，家人可能不得不动用储蓄或公积金 (EPF)，甚至借贷才能维持生活。`),
+ o:(x,c,d)=>xl(`Syabas! Perlindungan penyakit kritikal anda sebanyak <b>${fm(x,'m')}</b> memenuhi ${A('ciy')} tahun pendapatan yang disyorkan${O.net>0?' ditambah hutang bersih anda':''}${d>0?`, dengan lebihan <b>${fm(d,'m')}</b>`:''}. Jika penyakit menghalang anda bekerja, keluarga anda akan dilindungi sehingga <b>${c.toFixed(1)} tahun</b>. ${d>0?'Mendahului tahap yang disyorkan ialah perlindungan yang amat prihatin untuk orang tersayang anda.':'Perlindungan yang prihatin untuk orang tersayang anda.'}`,
+  `做得好！您的危疾保障 <b>${fm(x,'m')}</b> 已达到建议的 ${A('ciy')} 年收入${O.net>0?'加上净债务':''}${d>0?`，并有 <b>${fm(d,'m')}</b> 的盈余`:''}。如果疾病使您无法工作，您的家人可获得长达 <b>${c.toFixed(1)} 年</b>的保障。${d>0?'保障高于建议水平，是对家人非常周到的安排。':'这是对家人周到的守护。'}`)};
 MS.pa.x={
  g:(c,d,g)=>xl(`Jika kemalangan menyebabkan anda tidak dapat bekerja atau mencari pendapatan, keluarga anda hanya dapat bertahan sehingga <b>${c.toFixed(1)} tahun</b> pendapatan anda, berbanding <b>${d.toFixed(1)} tahun</b> yang disyorkan: kekurangan sebanyak <b>${fm(g,'m')}</b>. <b>Apa maknanya:</b> pendapatan anda mungkin terhenti atau merosot mendadak sementara kos perubatan, pemulihan dan sara hidup harian terus berjalan, jadi keluarga anda mungkin terpaksa menggunakan simpanan, menjual aset atau berhutang untuk menampung.`,
   `如果意外导致您无法工作或赚取收入，您的家人只能依靠您的收入维持 <b>${c.toFixed(1)} 年</b>，而建议保障为 <b>${d.toFixed(1)} 年</b>：缺口 <b>${fm(g,'m')}</b>。<b>这可能意味着：</b>在医疗、康复及日常生活开销持续的同时，您的收入可能中断或大幅减少，家人可能不得不动用储蓄、变卖资产或借贷来应对。`),
@@ -736,9 +762,10 @@ function calc(){
  const ex=dp[0];document.getElementById('depex').classList.toggle('noprint',!ex);document.getElementById('depex').innerHTML=ex?`Example: ${esc(ex.nm)} → ${fm(ex.al,'m')} per month × 12 months × ${ex.y} years = <b>${fm(ex.nd,'m')}</b>. Each dependant is calculated this way and added together.`+xs(xl(`Contoh: ${esc(ex.nm)} → ${fm(ex.al,'m')} sebulan × 12 bulan × ${ex.y} tahun = <b>${fm(ex.nd,'m')}</b>. Setiap tanggungan dikira dengan cara ini dan dijumlahkan.`,`示例：${esc(ex.nm)} → 每月 ${fm(ex.al,'m')} × 12 个月 × ${ex.y} 年 = <b>${fm(ex.nd,'m')}</b>。每位受抚养人均按此方式计算后相加。`)):'Example: RM1,500 per month × 12 months × 20 years = RM360,000. Add dependants in Part B to see each calculation.'+xs(xl('Contoh: RM1,500 sebulan × 12 bulan × 20 tahun = RM360,000. Tambah tanggungan dalam Bahagian B untuk melihat setiap pengiraan.','示例：每月 RM1,500 × 12 个月 × 20 年 = RM360,000。在 B 部分添加受抚养人即可查看每项计算。'));
  // E
  const cards=[];
- [['life',O.tg],['ci',annual*A('ciy')],['pa',annual*A('pay')]].forEach(([k,nd])=>{
+ O.ci_inc=annual>0?annual*A('ciy'):'';
+ [['life',O.tg],['ci',annual*A('ciy')+O.net],['pa',annual*A('pay')]].forEach(([k,nd])=>{
   const x=O['pt_'+k],cvy=annual?x/annual:0,ndy=annual?nd/annual:0,ok=annual>0&&nd>0,df=ok?Math.round(x-nd):'';
-  O['cn_'+k]=nd;O['cd_'+k]=df;O['cy_'+k]=annual?cvy:'';
+  O['cn_'+k]=nd;O['cd_'+k]=df;O['cy_'+k]=annual?cvy:'';O['xc_'+k]=ok?-x:'';O['tu_'+k]=ok?Math.max(0,-df):'';
   const M=MS[k];let msg,mx='',cls='';(O.em=O.em||{});
   if(!ok){msg='Enter the client’s income to see this analysis.';mx=xl('Masukkan pendapatan pelanggan untuk melihat analisis ini.','请输入客户的收入以查看此分析。')}else if(df<0){cls='gap';msg=M.g(cvy,ndy,-df);mx=M.x.g(cvy,ndy,-df)}else{cls='ok';msg=M.o(x,cvy,df);mx=M.x.o(x,cvy,df)}
   O.em[k]=msg.replace(/<[^>]+>/g,'');
@@ -787,6 +814,7 @@ function calc(){
   const cv=xl(`Dilindungi ${n1} tahun pendapatan`,`已保障 ${n1} 年收入`);
   return d<0?{t,h:'Shortfall '+fm(-d,'m'),hx:LANG==='en'?'':xl('Kekurangan ','缺口 ')+fm(-d,'m'),s:'Can sustain '+ys,sx:xl(`Boleh bertahan ${n1} tahun pendapatan`,`可维持 ${n1} 年收入`),c:'gap'}:d>0?{t,h:'Surplus '+fm(d,'m'),hx:LANG==='en'?'':xl('Lebihan ','盈余 ')+fm(d,'m'),s:'Covered '+ys,sx:cv,c:'ok'}:{t,h:'Fully covered',hx:xl('Dilindungi sepenuhnya','已完全保障'),s:'Covered '+ys,sx:cv,c:'ok'}};
  document.getElementById('tiles').innerHTML=[tl('Life / Total Permanent Disability','life'),tl('Critical Illness','ci'),tl('Personal Accident','pa')].map(x=>`<div class="tile"><small>${x.t}${xs(X(x.t))}</small><b class="${x.c}">${x.h}${xs(x.hx)}</b><span class="yr${x.h==='-'?' noprint':''}">${x.s}${xs(x.sx)}</span></div>`).join('');
+ why();
  markBlank();
  PT=draftPoints();drawPoints();
 }
@@ -865,6 +893,33 @@ function drawPoints(){
  document.getElementById('byd').innerHTML=out.length?'':dc;
 }
 document.getElementById('nx').addEventListener('change',ev=>{const p=ev.target.dataset.pt;if(!p)return;S['hx_'+p]=ev.target.checked?'':'1';save();drawPoints()});
+// Why each amount is needed (Part D, and critical illness / personal accident in Part E), and what to top up.
+// A reason is shown only when its amount is above zero; a top-up message only once there is a shortfall or surplus to show
+function why(){
+ const W={},M=v=>`<b>${fm(v,'m')}</b>`,up=v=>typeof v==='number'&&Math.round(v)>0,an=O.annual,
+  put=(k,v,e,m,z)=>{if(up(v))W[k]=e+xs(xl(m,z))},
+  mo=A('emer'),em=mo===1?'month':'months',ly=A('lifex'),cy=A('ciy'),py=A('pay'),yr=y=>y===1?'year':'years';
+ put('net',O.net,`You need ${M(O.net)} to settle your debts in the event of death, TPD or critical illness.`,`Anda memerlukan ${M(O.net)} untuk melunaskan hutang anda sekiranya berlaku kematian, TPD atau penyakit kritikal.`,`如遇身故、完全永久伤残 (TPD) 或危疾，您需要 ${M(O.net)} 来偿还债务。`);
+ put('fin',n('fin'),`You need ${M(n('fin'))} for funeral costs and settling your estate in the event of death.`,`Anda memerlukan ${M(n('fin'))} untuk kos pengebumian dan penyelesaian harta pusaka sekiranya berlaku kematian.`,`如遇身故，您需要 ${M(n('fin'))} 支付丧葬费用及处理遗产。`);
+ put('edu',n('edu'),`You need ${M(n('edu'))} so your children’s education can continue as planned in the event of death or TPD.`,`Anda memerlukan ${M(n('edu'))} supaya pendidikan anak-anak dapat diteruskan seperti yang dirancang sekiranya berlaku kematian atau TPD.`,`如遇身故或完全永久伤残 (TPD)，您需要 ${M(n('edu'))}，让子女的教育按计划继续。`);
+ put('emer',O.emer,`You need ${M(O.emer)} to cover ${mo} ${em} of living costs while your family adjusts.`,`Anda memerlukan ${M(O.emer)} untuk menampung ${mo} bulan kos sara hidup sementara keluarga anda menyesuaikan diri.`,`您需要 ${M(O.emer)}，在家人调整期间支付 ${mo} 个月的生活费用。`);
+ put('irep',O.irep,`You need ${M(O.irep)} so your family can keep receiving the support you give them now.`,`Anda memerlukan ${M(O.irep)} supaya keluarga anda terus menerima sokongan yang anda berikan sekarang.`,`您需要 ${M(O.irep)}，让家人继续获得您目前给予的生活支持。`);
+ put('sv',O.st,`Your savings and investments of ${M(O.st)} can be used first, so you need less cover.`,`Simpanan dan pelaburan anda sebanyak ${M(O.st)} boleh digunakan dahulu, jadi perlindungan yang diperlukan berkurang.`,`您的储蓄和投资 ${M(O.st)} 可先动用，因此所需保障相应减少。`);
+ put('xr',O.xr,`A common guide is ${ly} times your annual income: ${M(O.xr)}. The higher of the two is used as your target.`,`Panduan biasa ialah ${ly} kali pendapatan tahunan anda: ${M(O.xr)}. Yang lebih tinggi antara kedua-duanya digunakan sebagai sasaran anda.`,`常用参考为年收入的 ${ly} 倍：${M(O.xr)}。两者中较高者作为您的保障目标。`);
+ put('ci_inc',O.ci_inc,`You need ${M(O.ci_inc)} to replace ${cy} ${yr(cy)} of your income (${M(an)} a year) while you recover and cannot work.`,`Anda memerlukan ${M(O.ci_inc)} untuk menggantikan ${cy} tahun pendapatan anda (${M(an)} setahun) semasa anda pulih dan tidak dapat bekerja.`,`您需要 ${M(O.ci_inc)}，在康复期间无法工作时替代 ${cy} 年的收入（每年 ${M(an)}）。`);
+ put('ci_net',O.net,`You need ${M(O.net)} to settle your debts in the event of critical illness.`,`Anda memerlukan ${M(O.net)} untuk melunaskan hutang anda sekiranya diserang penyakit kritikal.`,`如遇危疾，您需要 ${M(O.net)} 来偿还债务。`);
+ if(an>0)put('pa_inc',O.cn_pa,`You need ${M(O.cn_pa)} to replace ${py} ${yr(py)} of your income (${M(an)} a year) if an accident leaves you unable to work.`,`Anda memerlukan ${M(O.cn_pa)} untuk menggantikan ${py} tahun pendapatan anda (${M(an)} setahun) jika kemalangan menyebabkan anda tidak dapat bekerja.`,`如意外导致您无法工作，您需要 ${M(O.cn_pa)} 来替代 ${py} 年的收入（每年 ${M(an)}）。`);
+ document.querySelectorAll('[data-why]').forEach(e=>e.innerHTML=W[e.dataset.why]||'');
+ [['life','To fully protect your family, consider topping up your life / TPD cover by','Untuk melindungi keluarga anda sepenuhnya, pertimbangkan untuk menambah perlindungan hayat / TPD anda sebanyak','为让家人获得全面保障，建议考虑将人寿／TPD 保障增加','life / TPD','hayat / TPD','人寿／TPD','this target','sasaran ini','此目标'],
+  ['ci','To be fully protected, consider topping up your critical illness cover by','Untuk perlindungan penuh, pertimbangkan untuk menambah perlindungan penyakit kritikal anda sebanyak','为获得全面保障，建议考虑将危疾保障增加','critical illness','penyakit kritikal','危疾','this need','keperluan ini','此需求'],
+  ['pa','To be fully protected, consider topping up your personal accident cover by','Untuk perlindungan penuh, pertimbangkan untuk menambah perlindungan kemalangan diri anda sebanyak','为获得全面保障，建议考虑将个人意外保障增加','personal accident','kemalangan diri','个人意外','this need','keperluan ini','此需求']
+ ].forEach(([k,e,m,z,ce,cm,cz,te,tm,tz])=>{const el=document.getElementById('tum_'+k),u=O['tu_'+k],x=O['pt_'+k];
+  if(typeof u!=='number'){el.className='msg';el.innerHTML='';return}
+  el.className='msg '+(u>0?'gap':'ok');
+  el.innerHTML=u>0?`${e} ${M(u)}.`+xs(xl(`${m} ${M(u)}.`,`${z} ${M(u)}。`)):`Your existing ${ce} cover of ${M(x)} meets ${te}.`+xs(xl(`Perlindungan ${cm} sedia ada anda sebanyak ${M(x)} mencapai ${tm}.`,`您现有的${cz}保障 ${M(x)} 已达到${tz}。`))});
+ // with no income there is no critical illness or personal accident need to explain, so those blocks do not print
+ ['cih','pah'].forEach(id=>document.getElementById(id).parentNode.classList.toggle('noprint',!(an>0)));
+}
 // Rows, lines and fields with a label but no value get class "nil". Only the print styles hide it, so the screen never changes
 function markBlank(){
  const nil=(el,on)=>el.classList.toggle('nil',on),all=(q,el=document)=>[...el.querySelectorAll(q)],nocv=S.cv_off==='1';
@@ -952,8 +1007,11 @@ function sheetRows(incNric){
  (O.dp||[]).forEach(x=>add('note',['     '+x.nm+' ('+x.r+(x.a!=null?', age '+x.a:'')+'): RM'+Math.round(x.al).toLocaleString('en-MY')+' × 12 × '+x.y+' yrs',x.nd],[1]));
  add('row',['Less: savings & investments to offset (from C.1)',-O.st],[1]);add('tot',['Needs-based life requirement',O.nb],[1]);
  add('row',['Rule-of-thumb requirement ('+A('lifex')+'× annual income)',O.xr],[1]);add('tot',['Life target used (higher of the two)',O.tg],[1]);
+ if(typeof O.tu_life==='number'){add('row',['Less: existing life / TPD cover (from C.1)',O.xc_life],[1]);add('tot',['Top-up needed (life / TPD)',O.tu_life],[1])}
  add('blank',[]);add('sec',['E. EXISTING COVERAGE vs NEED']);add('th',['Cover','Existing sum assured','Needed','Shortfall (-) / surplus (+)','Status','Years of income covered']);
  [['life','Life / Total Permanent Disability'],['ci','Critical Illness'],['pa','Personal Accident']].forEach(([k,l])=>add('row',[l,O['pt_'+k],O['cn_'+k],O['cd_'+k],fm(O['cd_'+k],'sf'),v(O['cy_'+k])],[1,2,3]));
+ if(O.annual>0){add('sub',['Critical illness: need and top-up']);add('row',['Income replacement while you recover ('+A('ciy')+' years of income)',O.ci_inc],[1]);add('row',['Net debts (from C.2)',O.net],[1]);add('tot',['Critical illness need',O.cn_ci],[1]);add('row',['Less: existing critical illness cover (from C.1)',O.xc_ci],[1]);add('tot',['Top-up needed (critical illness)',O.tu_ci],[1]);
+  add('sub',['Personal accident: need and top-up']);add('row',['Income replacement if you cannot work ('+A('pay')+' years of income)',O.cn_pa],[1]);add('row',['Less: existing personal accident cover (from C.1)',O.xc_pa],[1]);add('tot',['Top-up needed (personal accident)',O.tu_pa],[1])}
  if(cvo)add('row',['Cash value of policies (from C.1), for reference',O.pt_sv],[1]);add('row',['Total annual premium, all policies',O.annprem],[1]);add('row',['Premium as % of annual income',v(O.pp)],[],[1]);
  [['life','Life / Total Permanent Disability'],['ci','Critical Illness'],['pa','Personal Accident']].forEach(([k,l])=>add('note',[l+': '+((O.em||{})[k]||'')]));
  add('blank',[]);add('sec',['F. MEDICAL COVERAGE']);
