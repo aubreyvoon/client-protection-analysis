@@ -137,6 +137,41 @@ h3 .x2{font-size:11px;font-weight:500;letter-spacing:.03em;margin-top:1px}
 .lg select{width:auto;padding:8px 10px;font:600 14px -apple-system,Arial,sans-serif;border-radius:10px;background:var(--card);color:var(--fg)}
 .x2[lang="zh-Hans"],.xd[lang="zh-Hans"],.key[lang="zh-Hans"]{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",sans-serif!important}
 .disc{font-size:11px;color:var(--mut);margin:10px 0 0}
+.gc{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:14px 16px 6px;margin:0 0 14px;break-inside:avoid}
+.gc-t{margin:0;font:600 17px var(--serif);color:var(--acc)}
+.gc-s{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.gc h3{margin:18px 0 8px}
+.gc .n{margin:0 0 12px}
+.gc-k{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px;font-size:12px;color:var(--mut)}
+.gc-k span{display:inline-flex;align-items:center;gap:6px}
+.gc-w{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:4px;font:700 10px/1 -apple-system,Arial,sans-serif;font-style:normal}
+.gc-ok{background:var(--ok);color:var(--card)}
+.gc-gap{background:var(--gap);color:var(--card)}
+.gc-na{background:var(--line);color:var(--mut)}
+.gc-r{margin:0 0 12px}
+.gc-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:0 0 5px}
+.gc-h b{font:600 14px var(--serif);color:var(--acc)}
+.gc-h span{font-size:12px;color:var(--mut)}
+.gc-b{display:flex;gap:2px;height:24px}
+.gc-b i{display:flex;align-items:center;padding:0 8px;min-width:0;font:600 12px/1 -apple-system,Arial,sans-serif;font-style:normal;white-space:nowrap;cursor:default}
+.gc-b i:last-child{border-radius:0 4px 4px 0}
+.gc-b i:hover{filter:brightness(1.1)}
+.gc-b i:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.gc-b.gc-sg{height:28px}
+.gc-sg i{border-radius:4px!important}
+.gc-f{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:5px;font-size:12px;color:var(--mut)}
+.gc-f b{color:var(--fg);font-weight:600}
+.gc-rr{display:grid;grid-template-columns:72px 1fr 64px;align-items:center;gap:8px;min-height:24px}
+.gc-rr .gc-b{height:16px}
+.gc-rl{font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gc-re{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gc-ta{position:relative;height:18px;border-top:1px solid var(--line)}
+.gc-ta span{position:absolute;top:3px;transform:translateX(-50%);font-size:11px;color:var(--mut);white-space:nowrap}
+.gc-ta span:first-child{transform:none}
+.gtip{position:fixed;z-index:30;max-width:260px;padding:7px 10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.2);font-size:12px;pointer-events:none}
+.gtip b{display:block;font-size:14px;font-weight:700}
+.gtip span{display:block;margin-top:2px;color:var(--mut)}
+.gtip i{display:inline-block;width:10px;height:3px;margin-right:6px;border-radius:2px;vertical-align:middle}
 button{font:600 14px -apple-system,Arial,sans-serif;padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 button.p{background:var(--nav);color:#fff;border-color:var(--nav)}
 textarea{width:100%;height:110px;margin-top:8px;font:13px monospace;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;display:none}
@@ -149,7 +184,7 @@ textarea{width:100%;height:110px;margin-top:8px;font:13px monospace;background:v
  :root{padding:0}
  body{line-height:1.35}
  main{padding:0;max-width:none}
- .noprint,.nil{display:none!important}
+ .noprint,.nil,.gtip{display:none!important}
  body.hn .nric{display:none}
  /* Page flow. Safari ignores break-after/before:avoid, and before 18.2 it ignores @page too, so nothing here forces a page
     break or relies on a page size. Each group that must stay together sits in one plain block with break-inside:avoid:
@@ -314,6 +349,7 @@ textarea{width:100%;height:110px;margin-top:8px;font:13px monospace;background:v
  <div class="bar2"><button id="lr">Refresh list</button></div>
 </div></details>
 <div class="tiles" id="tiles"></div>
+<section class="gc noprint" id="gc"></section>
 <div id="app"></div>
 <div class="kb" id="byw"><section class="by">
  <div class="pb">Prepared by</div>
@@ -331,6 +367,7 @@ textarea{width:100%;height:110px;margin-top:8px;font:13px monospace;background:v
 </div>
 <div class="po" id="nxp"></div>
 </div>
+<div id="gtip" class="gtip" role="tooltip" hidden></div>
 <textarea id="ta"></textarea>
 </main>
 <script>
@@ -725,6 +762,48 @@ MS.pa.x={
  o:(x,c,d)=>xl(`Hebat! Perlindungan kemalangan anda sebanyak <b>${fm(x,'m')}</b> memenuhi ${A('pay')} tahun pendapatan yang disyorkan${d>0?`, dengan lebihan <b>${fm(d,'m')}</b>`:''}, melindungi keluarga anda sehingga <b>${c.toFixed(1)} tahun</b> jika kemalangan menghalang anda daripada menjana pendapatan. ${d>0?'Mendahului tahap yang disyorkan menunjukkan keprihatinan sebenar terhadap keluarga anda. ':''}Terlindung dengan baik.`,
   `很棒！您的意外保障 <b>${fm(x,'m')}</b> 已达到建议的 ${A('pay')} 年收入${d>0?`，并有 <b>${fm(d,'m')}</b> 的盈余`:''}，如果意外使您无法赚取收入，可保障家人长达 <b>${c.toFixed(1)} 年</b>。${d>0?'保障高于建议水平，体现了您对家人的真切关爱。':''}保障周全。`)};
 
+// ---------- stacked bar charts under the gap tiles (screen only) ----------
+const fR=v=>'RM'+Math.round(v).toLocaleString('en-MY');
+const fC=v=>v>=1e6?'RM'+(+(v/1e6).toFixed(2))+'M':v>=1e3?'RM'+(+(v/1e3).toFixed(1))+'K':'RM'+Math.round(v);
+const axC=v=>v>=1e6?(+(v/1e6).toFixed(2))+'M':v>=1e3?(+(v/1e3).toFixed(1))+'K':String(Math.round(v));
+const pc2=p=>p>0&&p<.5?'<1%':p>99.5&&p<100?'>99%':Math.round(p)+'%';
+const gNice=mx=>{const p=Math.pow(10,Math.floor(Math.log10(mx/4)));let st=p;for(const m of[1,2,2.5,5,10]){st=m*p;if(mx/st<=5)break}return{st,max:Math.ceil(mx/st-1e-9)*st}};
+const gSeg=(c,v,pct,txt,val,lab)=>v>0?`<i class="gc-${c}" tabindex="0" style="flex:${v.toFixed(3)} 1 0" data-c="${c}" data-v="${esc(val)}" data-l="${esc(lab)}" aria-label="${esc(lab+': '+val)}">${txt&&(txt.length*7.5+16)/3<=pct?esc(txt):''}</i>`:'';
+// Stacked bar charts under the gap tiles: cover against need, medical benefits against minimum, retirement fund against need. Screen only.
+function gcharts(hs,sv,rp){
+ const el=document.getElementById('gc');if(!el)return;
+ const bl=(e,m,z)=>LANG==='en'?e:e+' / '+xl(m,z),T=(e,m,z)=>e+xs(xl(m,z)),
+  lg=a=>`<div class="gc-k">${a.map(([c,e,g,m,z])=>`<span><i class="gc-w gc-${c}">${g}</i>${bl(e,m,z)}</span>`).join('')}</div>`,
+  nt=(e,m,z)=>`<p class="n">${T(e,m,z)}</p>`,
+  LC=[['ok','Covered','\u2713','Dilindungi','已保障'],['gap','Gap','!','Kekurangan','缺口']];
+ let h=`<h2 class="gc-t">${T('Protection gaps at a glance','Jurang perlindungan sekilas pandang','保障缺口一览')}</h2><p class="gc-s">${T('Covered today against what is still missing. Hover or tap a bar for the exact figures.','Perlindungan sedia ada berbanding yang masih kurang. Hover atau ketik bar untuk angka tepat.','现有保障与仍然不足的部分。将鼠标移到或点按条形可查看确切数字。')}</p><h3>${T('Cover against need','Perlindungan berbanding keperluan','保障与需求对比')}</h3>`,r1='';
+ [['life','Life / Total Permanent Disability'],['ci','Critical Illness'],['pa','Personal Accident']].forEach(([k,l])=>{const nd=O['cn_'+k],df=O['cd_'+k];if(typeof df!=='number'||!(nd>0))return;
+  const x=O['pt_'+k],c=Math.min(x,nd),g=Math.max(0,nd-x),cp=c/nd*100,gp=g/nd*100,sur=Math.max(0,x-nd);
+  r1+=`<div class="gc-r"><div class="gc-h"><b>${l}${xs(X(l))}</b><span>${bl('Needed','Diperlukan','所需')} ${fR(nd)}</span></div><div class="gc-b" role="group" aria-label="${esc(l)}: ${pc2(cp)} covered, ${pc2(gp)} gap">${gSeg('ok',c,cp,pc2(cp),fR(c)+' \u00b7 '+pc2(cp),'Covered \u00b7 '+l)}${gSeg('gap',g,gp,pc2(gp),fR(g)+' \u00b7 '+pc2(gp),'Gap \u00b7 '+l)}</div><div class="gc-f"><span>${bl('Covered','Dilindungi','已保障')} <b>${fR(c)}</b></span><span>${bl('Gap','Kekurangan','缺口')} <b>${fR(g)}</b></span>${sur>0?`<span>${bl('Surplus','Lebihan','盈余')} <b>${fR(sur)}</b></span>`:''}</div></div>`});
+ h+=r1?lg(LC)+r1:nt('Add the client\u2019s income in Part A to see the cover bars.','Masukkan pendapatan pelanggan di Bahagian A untuk melihat bar perlindungan.','请在 A 部分输入客户收入以查看保障条形图。');
+ h+=`<h3>${T('Medical benefits against minimum','Faedah perubatan berbanding minimum','医疗福利与最低标准对比')}</h3>`;
+ const mk=MBN.map(x=>x[0]),MNm=Object.fromEntries(MBN.map(([k,l])=>[k,l.replace(/\s*\((?:Y\/N|RM\/day|days|RM)\)$/,'')])),tot=mk.length,ok=mk.filter(k=>O['s_'+k]==='OK'),gp=mk.filter(k=>O['s_'+k]==='GAP'),na=mk.filter(k=>!O['s_'+k]),nm=a=>a.map(k=>MNm[k]).join(', ');
+ if(ok.length+gp.length){
+  const sg=(c,a,lab)=>gSeg(c,a.length,a.length/tot*100,String(a.length),a.length+' of '+tot+' benefits',lab+(a.length?': '+nm(a):''));
+  h+=lg([['ok','Meets minimum','\u2713','Capai minimum','达到最低标准'],['gap','Gap','!','Kekurangan','缺口'],['na','Not yet keyed in','\u2013','Belum diisi','尚未填写']])+`<div class="gc-b gc-sg" role="group" aria-label="${ok.length} meet the minimum, ${gp.length} gaps, ${na.length} not yet keyed in">${sg('ok',ok,'Meets minimum')}${sg('gap',gp,'Gap')}${sg('na',na,'Not yet keyed in')}</div><div class="gc-f"><span>${gp.length?bl('Gaps','Kekurangan','缺口')+': <b>'+esc(nm(gp))+'</b>':bl('No benefit gaps found','Tiada kekurangan faedah','未发现福利缺口')}</span></div>`}
+ else h+=nt('Fill in the medical plan in Part F to compare it with the suggested minimums.','Isi pelan perubatan di Bahagian F untuk membandingkannya dengan minimum yang dicadangkan.','请在 F 部分填写医疗计划，以便与建议的最低标准比较。');
+ h+=`<h3>${T('Retirement fund against need','Dana persaraan berbanding keperluan','退休基金与需求对比')}</h3>`;
+ if(!hs)h+=nt('Enter the EPF balance or tick EPF contributions in Part G to see this chart.','Masukkan baki KWSP atau tandakan caruman KWSP di Bahagian G untuk melihat carta ini.','请在 G 部分输入公积金（EPF）结余或勾选公积金缴款以查看此图表。');
+ else if(!rp.length)h+=nt('Enter a planned retirement age below the plan-to age, and at least one spending level, in Part G.','Masukkan umur persaraan yang dirancang di bawah umur perancangan hingga, dan sekurang-kurangnya satu tahap perbelanjaan, di Bahagian G.','请在 G 部分输入低于规划年龄的计划退休年龄，并至少输入一个开销水平。');
+ else{
+  const ax=gNice(Math.max(...rp.map(r=>r.pv))),tk=[];for(let t=0;t<=ax.max+1e-6;t+=ax.st)tk.push(t);
+  h+=`<p class="n" style="margin:0 0 8px">${T('Fund needed at retirement for each monthly spending level, in today\u2019s RM.','Dana diperlukan semasa bersara bagi setiap tahap perbelanjaan bulanan, dalam RM hari ini.','每个每月开销水平在退休时所需的资金（以今日令吉计）。')}</p>`+lg([['ok','Covered by projected EPF','\u2713','Dilindungi oleh KWSP yang diunjurkan','由预计公积金覆盖'],['gap','Gap','!','Kekurangan','缺口']])+rp.map(r=>{const c=Math.min(sv,r.pv),g=Math.max(0,r.pv-sv),lab=fR(r.v)+' a month';
+   return `<div class="gc-rr"><span class="gc-rl">${fR(r.v)}</span><div><div class="gc-b" style="width:${(r.pv/ax.max*100).toFixed(2)}%">${gSeg('ok',c,0,'',fR(c),'Covered by projected EPF \u00b7 '+lab)}${gSeg('gap',g,0,'',fR(g),'Gap \u00b7 '+lab+' (fund needed '+fR(r.pv)+')')}</div></div><span class="gc-re">${fC(r.pv)}</span></div>`}).join('')+`<div class="gc-rr"><span></span><div class="gc-ta">${tk.map(t=>`<span style="left:${(t/ax.max*100).toFixed(2)}%">${axC(t)}</span>`).join('')}</div><span></span></div>`}
+ el.innerHTML=h}
+(()=>{const tp=document.getElementById('gtip'),host=document.getElementById('gc'),KC={ok:'var(--ok)',gap:'var(--gap)',na:'var(--mut)'};
+ const show=(i,x,y)=>{tp.replaceChildren();const b=document.createElement('b'),s=document.createElement('span'),k=document.createElement('i');b.textContent=i.dataset.v;k.style.background=KC[i.dataset.c]||'var(--mut)';s.append(k,i.dataset.l);tp.append(b,s);tp.hidden=false;const r=tp.getBoundingClientRect();tp.style.left=Math.min(Math.max(8,x-r.width/2),innerWidth-r.width-8)+'px';tp.style.top=(y-r.height-14<8?y+18:y-r.height-14)+'px'};
+ const pick=e=>{const w=e.target.closest&&e.target.closest('.gc-b,.gc-rr'),bar=w&&(w.classList.contains('gc-b')?w:w.querySelector('.gc-b'));if(!bar){tp.hidden=true;return}let i=e.target.closest('.gc-b i'),best=1e9;if(!i)bar.querySelectorAll('i').forEach(c=>{const r=c.getBoundingClientRect(),d=Math.abs(e.clientX-r.left-r.width/2)-r.width/2;if(d<best){best=d;i=c}});if(i)show(i,e.clientX,e.clientY)};
+ for(const t of['pointermove','pointerdown'])host.addEventListener(t,pick);
+ host.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')tp.hidden=true});
+ host.addEventListener('focusin',e=>{const i=e.target.closest&&e.target.closest('.gc-b i');if(i){const r=i.getBoundingClientRect();show(i,r.left+r.width/2,r.top)}});
+ host.addEventListener('focusout',()=>{tp.hidden=true});
+ document.addEventListener('pointerdown',e=>{if(!host.contains(e.target))tp.hidden=true});
+ addEventListener('scroll',()=>{tp.hidden=true},{passive:true})})();
 function calc(){
  O={};
  document.body.classList.toggle('nocv',S.cv_off==='1');
@@ -789,10 +868,10 @@ function calc(){
   epf=n('epf_bal')*Math.pow(1+er,y1)+emc*(Math.abs(rm)<1e-12?cm:(Math.pow(1+rm,cm)-1)/rm)*Math.pow(1+er,y1-cm/12)}
  const sv=epf;O.epf_hb=hs;O.epf_on=on;O.epf_mc=on?emc:'';O.epf_mr=on?emr:'';O.epf_me=on?eme:'';O.epf_erp=erp;O.epf_mcs=on?(emc>0?fm(emc,'m')+' = '+fm(emr,'m')+' + '+fm(eme,'m'):'-'):'';O.epf_fv=hs?epf:'';
  document.querySelectorAll('.ep').forEach(el=>el.classList.toggle('hid',!hs));document.querySelectorAll('.em').forEach(el=>el.classList.toggle('hid',!on));document.querySelectorAll('.e12').forEach(el=>el.classList.toggle('hid',erp!==12));document.querySelectorAll('.e13').forEach(el=>el.classList.toggle('hid',erp!==13));
- O.y1=y1;O.y2=y2;O.fac=fac;const rows=[],sa=Math.max(ra,ag==null?0:ag);
+ O.y1=y1;O.y2=y2;O.fac=fac;const rows=[],rp=[],sa=Math.max(ra,ag==null?0:ag);
  for(let i=0;i<10;i++){const mv=S['rs'+i];if(mv===''||mv==null){['ra','rc','rg','rs_','rf'].forEach(p=>O[p+i]='');continue}
   const a1=parseFloat(mv)*12*fac,pv=Math.abs(rr)<1e-9?a1*y2:a1*(1-Math.pow(1+rr,-y2))/rr*(1+rr);
-  O['ra'+i]=a1;O['rc'+i]=pv;O['rg'+i]=hs?Math.max(0,pv-sv):'';O['rs_'+i]=!hs?'':pv===0?'-':sv>=pv?'OK':'GAP';O['rf'+i]=hs&&pv?sv/pv:'';if(hs&&a1>0)rows.push({v:parseFloat(mv),l:fm(parseFloat(mv),'m'),n:yrsFunded(sv,a1,rr)})}
+  O['ra'+i]=a1;O['rc'+i]=pv;O['rg'+i]=hs?Math.max(0,pv-sv):'';O['rs_'+i]=!hs?'':pv===0?'-':sv>=pv?'OK':'GAP';O['rf'+i]=hs&&pv?sv/pv:'';if(hs&&pv>0)rp.push({v:parseFloat(mv),pv});if(hs&&a1>0)rows.push({v:parseFloat(mv),l:fm(parseFloat(mv),'m'),n:yrsFunded(sv,a1,rr)})}
  let rh='';
  if(!hs)rh='<p class="n">Enter the EPF balance or tick EPF contributions to see the lifeline.'+xs(xl('Masukkan baki KWSP atau tandakan caruman KWSP untuk melihat garis hayat.','请输入公积金（EPF）结余或勾选公积金缴款以查看生命线。'))+'</p>';
  else if(!rows.length||y2<=0)rh='<p class="n">Enter a planned retirement age below the plan-to age and at least one spending level.'+xs(xl('Masukkan umur persaraan yang dirancang di bawah umur perancangan hingga dan sekurang-kurangnya satu tahap perbelanjaan.','请输入低于规划年龄的计划退休年龄，并至少输入一个开销水平。'))+'</p>';
@@ -814,6 +893,7 @@ function calc(){
   const cv=xl(`Dilindungi ${n1} tahun pendapatan`,`已保障 ${n1} 年收入`);
   return d<0?{t,h:'Shortfall '+fm(-d,'m'),hx:LANG==='en'?'':xl('Kekurangan ','缺口 ')+fm(-d,'m'),s:'Can sustain '+ys,sx:xl(`Boleh bertahan ${n1} tahun pendapatan`,`可维持 ${n1} 年收入`),c:'gap'}:d>0?{t,h:'Surplus '+fm(d,'m'),hx:LANG==='en'?'':xl('Lebihan ','盈余 ')+fm(d,'m'),s:'Covered '+ys,sx:cv,c:'ok'}:{t,h:'Fully covered',hx:xl('Dilindungi sepenuhnya','已完全保障'),s:'Covered '+ys,sx:cv,c:'ok'}};
  document.getElementById('tiles').innerHTML=[tl('Life / Total Permanent Disability','life'),tl('Critical Illness','ci'),tl('Personal Accident','pa')].map(x=>`<div class="tile"><small>${x.t}${xs(X(x.t))}</small><b class="${x.c}">${x.h}${xs(x.hx)}</b><span class="yr${x.h==='-'?' noprint':''}">${x.s}${xs(x.sx)}</span></div>`).join('');
+ try{gcharts(hs,sv,rp)}catch(e){}
  why();
  markBlank();
  PT=draftPoints();drawPoints();
